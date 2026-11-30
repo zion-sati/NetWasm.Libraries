@@ -120,7 +120,7 @@ internal sealed class CallSiteFactory : IServiceProviderIsService
         var identifier = ServiceIdentifier.FromServiceType(serviceType);
         return _descriptorLookup.ContainsKey(identifier) ||
             _callSiteCache.ContainsKey(new ServiceCacheKey(identifier, 0)) ||
-            ActivatorUtilities.TryGetGeneratedSequence(serviceType, serviceKey: null, out _);
+            IsEnumerable(serviceType);
     }
 
     internal bool IsKeyedService(Type serviceType, object serviceKey)
@@ -128,8 +128,12 @@ internal sealed class CallSiteFactory : IServiceProviderIsService
         var identifier = ServiceIdentifier.FromKeyedServiceType(serviceType, serviceKey);
         return TryGetDescriptorItem(identifier, out _) ||
             _callSiteCache.ContainsKey(new ServiceCacheKey(identifier, 0)) ||
-            ActivatorUtilities.TryGetGeneratedSequence(serviceType, serviceKey, out _);
+            IsEnumerable(serviceType);
     }
+
+    // As upstream, IEnumerable<T> is not registered but is manifested for any T when requested.
+    internal static bool IsEnumerable(Type serviceType) =>
+        serviceType.IsConstructedGenericType && serviceType.GetGenericTypeDefinition() == typeof(IEnumerable<>);
 
     internal ServiceCallSite? GetCallSite(ServiceIdentifier serviceIdentifier, CallSiteChain callSiteChain)
     {
@@ -274,25 +278,53 @@ internal sealed class CallSiteFactory : IServiceProviderIsService
 
     private IEnumerableCallSite? CreateEnumerableCallSite(ServiceIdentifier serviceIdentifier, CallSiteChain callSiteChain)
     {
-        if (!ActivatorUtilities.TryGetGeneratedSequence(serviceIdentifier.ServiceType, serviceIdentifier.ServiceKey, out var sequenceDefinition))
+        Type elementType;
+        GeneratedEnumerableFactory materialize;
+        if (ActivatorUtilities.TryGetGeneratedSequence(serviceIdentifier.ServiceType, serviceIdentifier.ServiceKey, out var sequenceDefinition))
+        {
+            elementType = sequenceDefinition.ElementType ?? throw new InvalidOperationException(
+                $"Generated sequence metadata for '{serviceIdentifier.ServiceType}' is missing its element identity.");
+            materialize = sequenceDefinition.Materialize;
+        }
+        else if (IsEnumerable(serviceIdentifier.ServiceType))
+        {
+            // A sequence the generator did not see requested (such as one asked for through a generic method, or in
+            // another generator's output) is manifested as upstream does: an array of the requested item type.
+            elementType = serviceIdentifier.ServiceType.GenericTypeArguments[0];
+            if (ServiceProvider.VerifyAotCompatibility && elementType.IsValueType)
+            {
+                throw new InvalidOperationException(
+                    $"Unable to create an Enumerable service of type '{elementType}' because it is a ValueType. Native code to support creating Enumerable services might not be available with native AOT.");
+            }
+
+            materialize = values => CreateArray(elementType, values);
+        }
+        else
         {
             return null;
         }
 
-        if (sequenceDefinition.ElementType is not Type elementType)
-        {
-            throw new InvalidOperationException($"Generated sequence metadata for '{serviceIdentifier.ServiceType}' is missing its element identity.");
-        }
-
         callSiteChain.CheckCircularDependency(serviceIdentifier);
+        callSiteChain.Add(serviceIdentifier);
         try
         {
-            return CreateEnumerableCallSiteCore(serviceIdentifier, elementType, sequenceDefinition.Materialize, callSiteChain);
+            return CreateEnumerableCallSiteCore(serviceIdentifier, elementType, materialize, callSiteChain);
         }
         finally
         {
             callSiteChain.Remove(serviceIdentifier);
         }
+    }
+
+    private static Array CreateArray(Type elementType, IReadOnlyList<object?> values)
+    {
+        var array = Array.CreateInstance(elementType, values.Count);
+        for (var index = 0; index < values.Count; index++)
+        {
+            array.SetValue(values[index], index);
+        }
+
+        return array;
     }
 
     private IEnumerableCallSite CreateEnumerableCallSiteCore(
@@ -381,120 +413,305 @@ internal sealed class CallSiteFactory : IServiceProviderIsService
         if (implementationType is not Type implementation ||
             !TryGetGeneratedActivation(descriptor, implementation, out var generatedActivation))
         {
-            throw new InvalidOperationException("Generated activation metadata is required for implementation-type registrations.");
+            throw MissingActivation(implementationType ?? descriptor.ServiceType);
         }
 
-        var candidates = new List<GeneratedActivationDescriptor>(1 + generatedActivation.Alternatives.Count)
+        // As upstream's CreateConstructorCallSite: the service and the type it activates join the resolution path while
+        // its constructor's parameters resolve, and leave it once they have, so a later sibling resolving the same
+        // service (another constructor, or a sequence) is not taken for a cycle.
+        chain.Add(identifier, implementation);
+        try
         {
-            generatedActivation,
-        };
-        for (var index = 0; index < generatedActivation.Alternatives.Count; index++)
-        {
-            candidates.Add(generatedActivation.Alternatives[index]);
-        }
-
-        string? shapeError = null;
-        var sawShapeMatch = suppliedTypes is null;
-        ConstructorCallSite? selectedCallSite = null;
-        var selectedParameterCount = -1;
-        foreach (var activation in candidates)
-        {
-            if (selectedIdentity is not null && activation.Identity != selectedIdentity)
+            var candidates = new List<GeneratedActivationDescriptor>(1 + generatedActivation.Alternatives.Count)
             {
-                continue;
+                generatedActivation,
+            };
+            for (var index = 0; index < generatedActivation.Alternatives.Count; index++)
+            {
+                candidates.Add(generatedActivation.Alternatives[index]);
             }
 
-            int[]? suppliedIndexes = null;
-            if (suppliedTypes is not null)
+            if (suppliedTypes is null && selectedIdentity is null)
             {
-                if (!TryMapSuppliedParameters(activation.Parameters, suppliedTypes, out var mappedIndexes, out var mapError))
+                return CreateContainerConstructorCallSite(descriptor, identifier, implementation, candidates, cache, chain);
+            }
+
+            string? shapeError = null;
+            var sawShapeMatch = suppliedTypes is null;
+            ConstructorCallSite? selectedCallSite = null;
+            var selectedParameterCount = -1;
+            foreach (var activation in candidates)
+            {
+                if (selectedIdentity is not null && activation.Identity != selectedIdentity)
                 {
-                    shapeError ??= mapError;
+                    continue;
+                }
+
+                int[]? suppliedIndexes = null;
+                if (suppliedTypes is not null)
+                {
+                    if (!TryMapSuppliedParameters(activation.Parameters, suppliedTypes, out var mappedIndexes, out var mapError))
+                    {
+                        shapeError ??= mapError;
+                        if (activation.IsPreferred)
+                        {
+                            break;
+                        }
+
+                        continue;
+                    }
+
+                    suppliedIndexes = mappedIndexes;
+                    sawShapeMatch = true;
+                }
+
+                var parameterCallSites = new ServiceCallSite?[activation.Parameters.Count];
+                var valid = true;
+                for (var index = 0; index < activation.Parameters.Count; index++)
+                {
+                    if (suppliedTypes is not null && suppliedIndexes![index] >= 0)
+                    {
+                        continue;
+                    }
+
+                    var parameter = activation.Parameters[index];
+                    var parameterKey = parameter.LookupMode == ServiceKeyLookupMode.InheritKey
+                        ? identifier.ServiceKey
+                        : parameter.ServiceKey;
+                    var parameterIdentifier = parameterKey is null
+                        ? ServiceIdentifier.FromServiceType(parameter.ParameterType)
+                        : ServiceIdentifier.FromKeyedServiceType(parameter.ParameterType, parameterKey);
+                    var parameterCallSite = GetCallSite(parameterIdentifier, chain);
+                    if (parameterCallSite is null && !parameter.HasDefaultValue)
+                    {
+                        valid = false;
+                        break;
+                    }
+
+                    parameterCallSites[index] = parameterCallSite;
+                }
+
+                if (valid)
+                {
+                    var indexes = suppliedTypes is null
+                        ? CreateUnsuppliedIndexes(activation.Parameters.Count)
+                        : suppliedIndexes!;
+                    var candidateCallSite = new ConstructorCallSite(
+                        descriptor.ServiceType,
+                        activation.ImplementationType,
+                        activation,
+                        parameterCallSites,
+                        indexes,
+                        cache);
+                    if (selectedCallSite is not null)
+                    {
+                        if (selectedParameterCount == activation.Parameters.Count)
+                        {
+                            throw new InvalidOperationException(SR.Format(SR.AmbiguousConstructorMatch, implementation));
+                        }
+
+                        break;
+                    }
+
+                    selectedCallSite = candidateCallSite;
+                    selectedParameterCount = activation.Parameters.Count;
                     if (activation.IsPreferred)
                     {
                         break;
                     }
-
-                    continue;
                 }
-
-                suppliedIndexes = mappedIndexes;
-                sawShapeMatch = true;
-            }
-
-            var parameterCallSites = new ServiceCallSite?[activation.Parameters.Count];
-            var valid = true;
-            for (var index = 0; index < activation.Parameters.Count; index++)
-            {
-                if (suppliedTypes is not null && suppliedIndexes![index] >= 0)
-                {
-                    continue;
-                }
-
-                var parameter = activation.Parameters[index];
-                var parameterKey = parameter.LookupMode == ServiceKeyLookupMode.InheritKey
-                    ? identifier.ServiceKey
-                    : parameter.ServiceKey;
-                var parameterIdentifier = parameterKey is null
-                    ? ServiceIdentifier.FromServiceType(parameter.ParameterType)
-                    : ServiceIdentifier.FromKeyedServiceType(parameter.ParameterType, parameterKey);
-                var parameterCallSite = GetCallSite(parameterIdentifier, chain);
-                if (parameterCallSite is null && !parameter.HasDefaultValue)
-                {
-                    valid = false;
-                    break;
-                }
-
-                parameterCallSites[index] = parameterCallSite;
-            }
-
-            if (valid)
-            {
-                var indexes = suppliedTypes is null
-                    ? CreateUnsuppliedIndexes(activation.Parameters.Count)
-                    : suppliedIndexes!;
-                var candidateCallSite = new ConstructorCallSite(
-                    descriptor.ServiceType,
-                    activation.ImplementationType,
-                    activation,
-                    parameterCallSites,
-                    indexes,
-                    cache);
-                if (selectedCallSite is not null)
-                {
-                    if (selectedParameterCount == activation.Parameters.Count)
-                    {
-                        throw new InvalidOperationException("Multiple generated constructors are applicable for the supplied activation shape.");
-                    }
-
-                    break;
-                }
-
-                selectedCallSite = candidateCallSite;
-                selectedParameterCount = activation.Parameters.Count;
-                if (activation.IsPreferred)
+                else if (activation.IsPreferred)
                 {
                     break;
                 }
             }
-            else if (activation.IsPreferred)
+
+            if (selectedCallSite is not null)
             {
-                break;
+                return selectedCallSite;
             }
+
+            if (shapeError is not null && suppliedTypes is not null && !sawShapeMatch)
+            {
+                throw new ArgumentException(shapeError, nameof(suppliedTypes));
+            }
+
+            throw new InvalidOperationException(SR.Format(SR.CtorNotLocated, implementation));
         }
-
-        if (selectedCallSite is not null)
+        finally
         {
-            return selectedCallSite;
+            chain.Remove(identifier);
         }
+    }
 
-        if (shapeError is not null && suppliedTypes is not null && !sawShapeMatch)
+    // Upstream's CreateConstructorCallSite: the container takes the longest constructor whose parameters it can all
+    // resolve (parameters with defaults need no service); a shorter resolvable one is ambiguous unless its parameter
+    // types are all among that constructor's. A type with one constructor reports the parameter it cannot resolve.
+    // Upstream activates any concrete type through reflection; the port activates the types whose activation metadata the
+    // generator emitted. An abstract type or interface gets upstream's message; a concrete one says what is missing.
+    internal static InvalidOperationException MissingActivation(Type implementationType) =>
+        implementationType.IsAbstract || implementationType.IsInterface
+            ? new InvalidOperationException(SR.Format(SR.CtorNotLocated, implementationType))
+            : new InvalidOperationException(
+                $"No generated activation metadata exists for '{implementationType}'. The NetWasm dependency injection " +
+                "generator emits it for each type a registration or an ActivatorUtilities call in the program names " +
+                "statically; name the type in one.");
+
+    private ConstructorCallSite CreateContainerConstructorCallSite(
+        ServiceDescriptor descriptor,
+        ServiceIdentifier identifier,
+        Type implementationType,
+        List<GeneratedActivationDescriptor> candidates,
+        ResultCache cache,
+        CallSiteChain chain)
+    {
+        if (candidates.Count == 0)
         {
-            throw new ArgumentException(shapeError, nameof(suppliedTypes));
+            throw new InvalidOperationException(SR.Format(SR.NoConstructorMatch, implementationType));
         }
 
-        ThrowHelper.ThrowNoService();
-        throw new InvalidOperationException("No generated constructor is applicable.");
+        if (candidates.Count == 1)
+        {
+            var only = candidates[0];
+            return new ConstructorCallSite(
+                descriptor.ServiceType,
+                only.ImplementationType,
+                only,
+                CreateArgumentCallSites(identifier, implementationType, only, chain, throwIfCallSiteNotFound: true)!,
+                CreateUnsuppliedIndexes(only.Parameters.Count),
+                cache);
+        }
+
+        var ordered = new List<GeneratedActivationDescriptor>(candidates.Count);
+        foreach (var candidate in candidates)
+        {
+            // A stable insertion by descending parameter count, as upstream sorts its constructors.
+            var position = ordered.Count;
+            while (position > 0 && ordered[position - 1].Parameters.Count < candidate.Parameters.Count)
+            {
+                position--;
+            }
+
+            ordered.Insert(position, candidate);
+        }
+
+        GeneratedActivationDescriptor? best = null;
+        ServiceCallSite?[]? bestCallSites = null;
+        HashSet<Type>? bestParameterTypes = null;
+        foreach (var activation in ordered)
+        {
+            var callSites = CreateArgumentCallSites(identifier, implementationType, activation, chain, throwIfCallSiteNotFound: false);
+            if (callSites is null)
+            {
+                continue;
+            }
+
+            if (best is null)
+            {
+                best = activation;
+                bestCallSites = callSites;
+                continue;
+            }
+
+            if (bestParameterTypes is null)
+            {
+                bestParameterTypes = new HashSet<Type>();
+                foreach (var parameter in best.Parameters)
+                {
+                    bestParameterTypes.Add(parameter.ParameterType);
+                }
+            }
+
+            foreach (var parameter in activation.Parameters)
+            {
+                if (!bestParameterTypes.Contains(parameter.ParameterType))
+                {
+                    throw new InvalidOperationException(string.Join(
+                        Environment.NewLine,
+                        SR.Format(SR.AmbiguousConstructorException, implementationType),
+                        FormatConstructor(best),
+                        FormatConstructor(activation)));
+                }
+            }
+        }
+
+        if (best is null)
+        {
+            throw new InvalidOperationException(SR.Format(SR.UnableToActivateTypeException, implementationType));
+        }
+
+        return new ConstructorCallSite(
+            descriptor.ServiceType,
+            best.ImplementationType,
+            best,
+            bestCallSites!,
+            CreateUnsuppliedIndexes(best.Parameters.Count),
+            cache);
+    }
+
+    // Upstream's CreateArgumentCallSites: a call site per parameter; a parameter with no service and no default
+    // value either fails the constructor (null) or, for a type's only constructor, throws naming it.
+    private ServiceCallSite?[]? CreateArgumentCallSites(
+        ServiceIdentifier identifier,
+        Type implementationType,
+        GeneratedActivationDescriptor activation,
+        CallSiteChain chain,
+        bool throwIfCallSiteNotFound)
+    {
+        var callSites = new ServiceCallSite?[activation.Parameters.Count];
+        for (var index = 0; index < activation.Parameters.Count; index++)
+        {
+            var parameter = activation.Parameters[index];
+            var parameterKey = parameter.LookupMode == ServiceKeyLookupMode.InheritKey
+                ? identifier.ServiceKey
+                : parameter.ServiceKey;
+            var parameterIdentifier = parameterKey is null
+                ? ServiceIdentifier.FromServiceType(parameter.ParameterType)
+                : ServiceIdentifier.FromKeyedServiceType(parameter.ParameterType, parameterKey);
+            var callSite = GetCallSite(parameterIdentifier, chain);
+            if (callSite is null && !parameter.HasDefaultValue)
+            {
+                if (throwIfCallSiteNotFound)
+                {
+                    throw new InvalidOperationException(SR.Format(SR.CannotResolveService, parameter.ParameterType, implementationType));
+                }
+
+                return null;
+            }
+
+            callSites[index] = callSite;
+        }
+
+        return callSites;
+    }
+
+    // The form a constructor's reflection ToString takes, as upstream's ambiguity message prints the constructors.
+    private static string FormatConstructor(GeneratedActivationDescriptor activation)
+    {
+        var builder = new System.Text.StringBuilder("Void .ctor(");
+        for (var index = 0; index < activation.Parameters.Count; index++)
+        {
+            if (index > 0)
+            {
+                builder.Append(", ");
+            }
+
+            builder.Append(FormatTypeName(activation.Parameters[index].ParameterType));
+        }
+
+        return builder.Append(')').ToString();
+    }
+
+    // Type.FormatTypeName: a primitive or nested type (or an array of one) by its name, any other by ToString.
+    private static string FormatTypeName(Type type)
+    {
+        var root = type;
+        while (root.HasElementType)
+        {
+            root = root.GetElementType()!;
+        }
+
+        return root.IsPrimitive || root.IsNested || root == typeof(void) ? type.Name : type.ToString();
     }
 
     private static int[] CreateUnsuppliedIndexes(int count)

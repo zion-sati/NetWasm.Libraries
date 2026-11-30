@@ -140,8 +140,8 @@ public sealed class ServiceProviderTests
             {
                 new GeneratedActivationDescriptor(
                     "ambiguous-constructors-alt", typeof(AmbiguousConstructors), typeof(AmbiguousConstructors),
-                    new[] { new GeneratedParameter(typeof(IClock)) },
-                    values => new AmbiguousConstructors((IClock)values[0]!)),
+                    new[] { new GeneratedParameter(typeof(IServiceProvider)) },
+                    _ => new AmbiguousConstructors(new Clock())),
             }));
 
         using var provider = services.BuildServiceProvider();
@@ -166,11 +166,15 @@ public sealed class ServiceProviderTests
 
         Assert.Throws<ArgumentException>(() => netwasmTarget::Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<ConsumerWithZone>(provider, 42));
         Assert.Throws<ArgumentException>(() => netwasmTarget::Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<AmbiguousArguments>(provider, "one"));
-        Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<AmbiguousConstructors>());
+        // Two resolvable constructors of one length whose parameter types differ: upstream's ambiguity.
+        var ambiguity = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<AmbiguousConstructors>());
+        Assert.StartsWith($"Unable to activate type '{typeof(AmbiguousConstructors)}'. The following constructors are ambiguous:", ambiguity.Message);
     }
 
     [Fact]
-    public void ConstructorSelectionUsesAvailabilityAndHonoursPreferredMetadata()
+    // As upstream's container: availability decides, and [ActivatorUtilitiesConstructor] (preferred metadata) is for
+    // ActivatorUtilities only.
+    public void ConstructorSelectionUsesAvailabilityAndLeavesPreferredMetadataToActivatorUtilities()
     {
         var fallbackServices = new ServiceCollection();
         fallbackServices.AddGeneratedTransient(new GeneratedActivationDescriptor(
@@ -199,7 +203,33 @@ public sealed class ServiceProviderTests
             },
             isPreferred: true));
         using var preferredProvider = preferredServices.BuildServiceProvider();
-        Assert.Throws<InvalidOperationException>(() => preferredProvider.GetRequiredService<AvailabilityConsumer>());
+        Assert.False(preferredProvider.GetRequiredService<AvailabilityConsumer>().UsedClock);
+    }
+
+    [Fact]
+    public void AServiceOneConstructorResolvedIsNoCycleForASiblingConstructorsSequence()
+    {
+        // As upstream: a service leaves the resolution path once its call site is built, so a sibling constructor whose
+        // sequence holds the same service sees two resolvable constructors, not a circular dependency.
+        var services = new ServiceCollection();
+        services.AddGeneratedSingleton(new GeneratedActivationDescriptor(
+            "clock", typeof(IClock), typeof(Clock), Array.Empty<GeneratedParameter>(), _ => new Clock()));
+        services.AddGeneratedTransient(new GeneratedActivationDescriptor(
+            "sibling-sequence", typeof(AmbiguousConstructors), typeof(AmbiguousConstructors),
+            new[] { new GeneratedParameter(typeof(IEnumerable<IClock>)) },
+            _ => new AmbiguousConstructors(new Clock()),
+            new[]
+            {
+                new GeneratedActivationDescriptor(
+                    "sibling", typeof(AmbiguousConstructors), typeof(AmbiguousConstructors),
+                    new[] { new GeneratedParameter(typeof(IClock)) },
+                    values => new AmbiguousConstructors((IClock)values[0]!)),
+            }));
+        using var provider = services.BuildServiceProvider();
+
+        var failure = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<AmbiguousConstructors>());
+
+        Assert.StartsWith($"Unable to activate type '{typeof(AmbiguousConstructors)}'. The following constructors are ambiguous:", failure.Message);
     }
 
     [Fact]

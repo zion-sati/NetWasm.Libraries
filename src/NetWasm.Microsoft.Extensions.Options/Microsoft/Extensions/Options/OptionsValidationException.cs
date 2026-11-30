@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Microsoft.Extensions.Options;
 
 /// <summary>Thrown when one or more registered options validators fail.</summary>
-public sealed class OptionsValidationException : Exception
+public class OptionsValidationException : Exception
 {
     public OptionsValidationException(string optionsName, Type optionsType, IEnumerable<string>? failures)
     {

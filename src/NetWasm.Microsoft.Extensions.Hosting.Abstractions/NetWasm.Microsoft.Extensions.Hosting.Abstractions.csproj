@@ -1,0 +1,43 @@
+<Project Sdk="NetWasm.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Microsoft.Extensions.Hosting.Abstractions</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <IsPackable>true</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);NET;NETWASM</DefineConstants>
+    <PackageId>NetWasm.Microsoft.Extensions.Hosting.Abstractions</PackageId>
+    <Version>$(NetWasmMicrosoftExtensionsHostingAbstractionsPackageVersion)</Version>
+    <PackageVersion>$(NetWasmMicrosoftExtensionsHostingAbstractionsPackageVersion)</PackageVersion>
+    <Description>NetWasm port of Microsoft.Extensions.Hosting.Abstractions: hosting and hosted service abstractions.</Description>
+    <PackageTags>netwasm;microsoft;extensions;hosting</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' == ''">false</PublishRepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' != ''">true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions"
+                      Version="$(NetWasmDependencyInjectionAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Diagnostics.Abstractions"
+                      Version="$(NetWasmMicrosoftExtensionsDiagnosticsAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Abstractions"
+                      Version="$(NetWasmLoggingAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection"
+                      Version="$(NetWasmDependencyInjectionPackageVersion)"
+                      IncludeAssets="analyzers"
+                      PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Abstractions" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

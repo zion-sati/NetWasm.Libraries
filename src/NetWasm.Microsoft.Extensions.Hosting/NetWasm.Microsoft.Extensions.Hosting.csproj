@@ -1,0 +1,65 @@
+<Project Sdk="NetWasm.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Microsoft.Extensions.Hosting</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <IsPackable>true</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);NET;NETWASM</DefineConstants>
+    <PackageId>NetWasm.Microsoft.Extensions.Hosting</PackageId>
+    <Version>$(NetWasmMicrosoftExtensionsHostingPackageVersion)</Version>
+    <PackageVersion>$(NetWasmMicrosoftExtensionsHostingPackageVersion)</PackageVersion>
+    <Description>NetWasm port of Microsoft.Extensions.Hosting: the generic host and its application builders.</Description>
+    <PackageTags>netwasm;microsoft;extensions;hosting</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' == ''">false</PublishRepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' != ''">true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions"
+                      Version="$(NetWasmDependencyInjectionAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection"
+                      Version="$(NetWasmDependencyInjectionPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Options"
+                      Version="$(NetWasmOptionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions"
+                      Version="$(NetWasmMicrosoftExtensionsOptionsConfigurationExtensionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Configuration.Binder"
+                      Version="$(NetWasmMicrosoftExtensionsConfigurationBinderPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Abstractions"
+                      Version="$(NetWasmLoggingAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging"
+                      Version="$(NetWasmLoggingPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Configuration"
+                      Version="$(NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Debug"
+                      Version="$(NetWasmMicrosoftExtensionsLoggingDebugPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Diagnostics.Abstractions"
+                      Version="$(NetWasmMicrosoftExtensionsDiagnosticsAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Diagnostics"
+                      Version="$(NetWasmMicrosoftExtensionsDiagnosticsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Hosting.Abstractions"
+                      Version="$(NetWasmMicrosoftExtensionsHostingAbstractionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Abstractions" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Physical" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

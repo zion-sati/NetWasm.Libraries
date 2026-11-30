@@ -4,8 +4,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace Microsoft.Extensions.Options;
 
-public sealed class ConfigurationChangeTokenSource<TOptions> : IOptionsChangeTokenSource<TOptions>
-    where TOptions : class
+public class ConfigurationChangeTokenSource<TOptions> : IOptionsChangeTokenSource<TOptions>
 {
     private readonly IConfiguration _configuration;
 

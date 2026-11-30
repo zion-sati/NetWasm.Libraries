@@ -13,11 +13,17 @@
     <NetWasmOptionsPackageVersion>0.4.2</NetWasmOptionsPackageVersion>
     <NetWasmLoggingAbstractionsPackageVersion>0.4.2</NetWasmLoggingAbstractionsPackageVersion>
     <NetWasmLoggingPackageVersion>0.4.2</NetWasmLoggingPackageVersion>
+    <NetWasmMicrosoftExtensionsDiagnosticsAbstractionsPackageVersion>0.4.2</NetWasmMicrosoftExtensionsDiagnosticsAbstractionsPackageVersion>
+    <NetWasmMicrosoftExtensionsDiagnosticsPackageVersion>0.4.2</NetWasmMicrosoftExtensionsDiagnosticsPackageVersion>
+    <NetWasmMicrosoftExtensionsHostingAbstractionsPackageVersion>0.4.2</NetWasmMicrosoftExtensionsHostingAbstractionsPackageVersion>
+    <NetWasmMicrosoftExtensionsHostingPackageVersion>0.4.2</NetWasmMicrosoftExtensionsHostingPackageVersion>
+    <NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>
+    <NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>
 
     <!-- Microsoft's own packages, where they run on NetWasm unchanged; the ports depend on them. -->
     <MicrosoftExtensionsPackageVersion>11.0.0</MicrosoftExtensionsPackageVersion>
 
     <!-- Test-only dependency. TUnit remains outside the production package DAG. -->
-    <NetWasmTUnitPackageVersion>0.15.0</NetWasmTUnitPackageVersion>
+    <NetWasmTUnitPackageVersion>0.16.0</NetWasmTUnitPackageVersion>
   </PropertyGroup>
 </Project>

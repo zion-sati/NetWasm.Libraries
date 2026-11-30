@@ -7,7 +7,7 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>Marks a generated constructor parameter as a keyed service dependency.</summary>
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false, Inherited = true)]
-public sealed class FromKeyedServicesAttribute : Attribute
+public class FromKeyedServicesAttribute : Attribute
 {
     public FromKeyedServicesAttribute(object serviceKey)
     {

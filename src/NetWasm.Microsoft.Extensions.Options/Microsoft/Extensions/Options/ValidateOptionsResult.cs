@@ -1,43 +1,74 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
-namespace Microsoft.Extensions.Options;
-
-/// <summary>Describes the result of an options validation.</summary>
-public sealed class ValidateOptionsResult
+namespace Microsoft.Extensions.Options
 {
-    private ValidateOptionsResult(bool succeeded, bool skipped, IEnumerable<string>? failures)
+    /// <summary>
+    /// Represents the result of an options validation.
+    /// </summary>
+    public class ValidateOptionsResult
     {
-        Succeeded = succeeded;
-        Skipped = skipped;
-        Failures = failures;
-        FailureMessage = failures is null ? null : string.Join("; ", failures);
-    }
+        /// <summary>
+        /// The result when validation was skipped due to name not matching.
+        /// </summary>
+        public static readonly ValidateOptionsResult Skip = new ValidateOptionsResult() { Skipped = true };
 
-    public static ValidateOptionsResult Skip { get; } = new(succeeded: false, skipped: true, failures: null);
+        /// <summary>
+        /// The result when validation was successful.
+        /// </summary>
+        public static readonly ValidateOptionsResult Success = new ValidateOptionsResult() { Succeeded = true };
 
-    public static ValidateOptionsResult Success { get; } = new(succeeded: true, skipped: false, failures: null);
+        /// <summary>
+        /// Gets a value that indicates whether validation was successful.
+        /// </summary>
+        public bool Succeeded { get; protected set; }
 
-    public bool Succeeded { get; }
+        /// <summary>
+        /// Gets a value that indicates whether validation was run.
+        /// </summary>
+        /// <value>
+        /// <see langword="true"/> if validation was skipped; <see langword="false"/> if validation was run.
+        /// </value>
+        public bool Skipped { get; protected set; }
 
-    public bool Skipped { get; }
+        /// <summary>
+        /// Gets a value that indicates whether validation failed.
+        /// </summary>
+        /// <value>
+        /// <see langword="true"/> if validation failed; otherwise, <see langword="false"/>.
+        /// </value>
+        [MemberNotNullWhen(true, nameof(Failures))]
+        [MemberNotNullWhen(true, nameof(FailureMessage))]
+        public bool Failed { get; protected set; }
 
-    public bool Failed => Failures is not null;
+        /// <summary>
+        /// Gets the description of why validation failed.
+        /// </summary>
+        public string? FailureMessage { get; protected set; }
 
-    public string? FailureMessage { get; }
+        /// <summary>
+        /// Gets the full list of failures (can be multiple).
+        /// </summary>
+        public IEnumerable<string>? Failures { get; protected set; }
 
-    public IEnumerable<string>? Failures { get; }
+        /// <summary>
+        /// Returns a failure result.
+        /// </summary>
+        /// <param name="failureMessage">The reason for the failure.</param>
+        /// <returns>The failure result.</returns>
+        public static ValidateOptionsResult Fail(string failureMessage)
+            => new ValidateOptionsResult { Failed = true, FailureMessage = failureMessage, Failures = new string[] { failureMessage } };
 
-    public static ValidateOptionsResult Fail(string failureMessage)
-    {
-        ArgumentNullException.ThrowIfNull(failureMessage);
-        return new ValidateOptionsResult(false, false, new[] { failureMessage });
-    }
-
-    public static ValidateOptionsResult Fail(IEnumerable<string> failures)
-    {
-        ArgumentNullException.ThrowIfNull(failures);
-        var copy = new List<string>(failures);
-        return new ValidateOptionsResult(false, false, copy);
+        /// <summary>
+        /// Returns a failure result.
+        /// </summary>
+        /// <param name="failures">The reasons for the failure.</param>
+        /// <returns>The failure result.</returns>
+        public static ValidateOptionsResult Fail(IEnumerable<string> failures)
+            => new ValidateOptionsResult { Failed = true, FailureMessage = string.Join("; ", failures), Failures = failures };
     }
 }

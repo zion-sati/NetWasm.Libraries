@@ -6,7 +6,7 @@ using System;
 namespace Microsoft.Extensions.Options
 {
     /// <summary>Wraps an options instance in <see cref="IOptions{TOptions}"/>.</summary>
-    public sealed class OptionsWrapper<TOptions> : IOptions<TOptions> where TOptions : class
+    public class OptionsWrapper<TOptions> : IOptions<TOptions> where TOptions : class
     {
         public OptionsWrapper(TOptions options) => Value = options ?? throw new ArgumentNullException(nameof(options));
 

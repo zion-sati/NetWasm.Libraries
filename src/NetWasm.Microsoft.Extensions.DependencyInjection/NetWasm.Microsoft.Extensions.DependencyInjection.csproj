@@ -25,6 +25,8 @@
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);NetWasmCollectDependencyInjectionGeneratorAsset</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="SR.cs" />
+    <Compile Include="TypeNameHelper.cs" />
     <Compile Include="Generated/GeneratedActivationDescriptor.cs" />
     <Compile Include="Generated/GeneratedActivationRegistry.cs" />
     <Compile Include="Generated/GeneratedServiceDescriptor.cs" />

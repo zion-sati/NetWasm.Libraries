@@ -28,12 +28,12 @@ public sealed class NetWasmDependencyInjectionGenerator : IIncrementalGenerator
     {
         try
         {
+            var referencedMetadata = GeneratorComposition.CreateApplicationMetadataReader().Read(compilation);
             var reader = new RegistrationInvocationReader();
-            var inputs = reader.Read(compilation, invocations);
+            var inputs = reader.Read(compilation, invocations, referencedMetadata.GenericMethodFacts);
             var registrations = new List<RegistrationSyntaxInput>(inputs.Registrations);
             var sequences = new List<GeneratedSequenceModel>(inputs.Sequences);
             var localTemplates = EmitOpenGenericTemplates(context, inputs.OpenGenericRegistrations);
-            var referencedMetadata = GeneratorComposition.CreateApplicationMetadataReader().Read(compilation);
             var openGenericRegistrations = MergeTemplates(localTemplates, referencedMetadata.OpenGenericRegistrations);
             var closedGenericRequests = MergeRequests(inputs.ClosedGenericRequests, referencedMetadata.ClosedGenericRequests);
             var matchedRequestIdentities = new HashSet<string>(StringComparer.Ordinal);
@@ -65,11 +65,16 @@ public sealed class NetWasmDependencyInjectionGenerator : IIncrementalGenerator
             var unmatchedRequests = closedGenericRequests
                 .Where(request => !matchedRequestIdentities.Contains(RequestIdentity(request)))
                 .ToArray();
-            if (localTemplates.Count != 0 || unmatchedRequests.Length != 0)
+            if (localTemplates.Count != 0 || unmatchedRequests.Length != 0 || inputs.PublishedGenericMethodFacts.Count != 0)
             {
-                context.AddSource(
+                GeneratedSourceFile.Add(
+                    context,
                     "NetWasm.DependencyInjection.ApplicationMetadata.g.cs",
-                    GeneratorComposition.CreateApplicationMetadataEmitter().Emit(localTemplates, unmatchedRequests));
+                    GeneratorComposition.CreateApplicationMetadataEmitter().Emit(
+                        localTemplates,
+                        unmatchedRequests,
+                        inputs.PublishedGenericMethodFacts,
+                        compilation));
             }
 
             if (registrations.Count == 0 &&
@@ -87,12 +92,12 @@ public sealed class NetWasmDependencyInjectionGenerator : IIncrementalGenerator
                 localTemplates);
             for (var index = 0; index < output.ActivationSources.Count; index++)
             {
-                context.AddSource($"NetWasm.DependencyInjection.Activation.{index:D4}.g.cs", output.ActivationSources[index]);
+                GeneratedSourceFile.Add(context, $"NetWasm.DependencyInjection.Activation.{index:D4}.g.cs", output.ActivationSources[index]);
             }
 
-            context.AddSource("NetWasm.DependencyInjection.Manifest.g.cs", output.ManifestSource);
+            GeneratedSourceFile.Add(context, "NetWasm.DependencyInjection.Manifest.g.cs", output.ManifestSource);
             var registrationEmitter = new GeneratedCatalogRegistrationEmitter();
-            context.AddSource("NetWasm.DependencyInjection.ModuleInitializer.g.cs", registrationEmitter.Emit());
+            GeneratedSourceFile.Add(context, "NetWasm.DependencyInjection.ModuleInitializer.g.cs", registrationEmitter.Emit());
         }
         catch (GeneratorDiagnosticException exception)
         {
@@ -135,7 +140,8 @@ public sealed class NetWasmDependencyInjectionGenerator : IIncrementalGenerator
                 template.ImplementationType,
                 template.ServiceKeyExpression,
                 IsOpenGenericTemplate: true)));
-            context.AddSource(
+            GeneratedSourceFile.Add(
+                context,
                 $"NetWasm.DependencyInjection.OpenGenericTemplate.{index:D4}.g.cs",
                 sourceEmitter.Emit(model));
             var factoryTypeName = "global::" + model.Facts.NamespaceName + "." + model.Facts.TypeName;

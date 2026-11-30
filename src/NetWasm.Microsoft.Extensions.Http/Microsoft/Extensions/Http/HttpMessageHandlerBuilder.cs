@@ -57,7 +57,6 @@ public interface IHttpMessageHandlerBuilderFilter
 }
 
 public interface ITypedHttpClientFactory<TClient>
-    where TClient : class
 {
     TClient CreateClient(HttpClient httpClient);
 }

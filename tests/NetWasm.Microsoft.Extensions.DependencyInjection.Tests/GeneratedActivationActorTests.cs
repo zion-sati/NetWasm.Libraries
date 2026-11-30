@@ -17,6 +17,7 @@ using GeneratedSequenceKey = netwasmTarget::Microsoft.Extensions.DependencyInjec
 using GeneratedServiceDescriptor = netwasmTarget::Microsoft.Extensions.DependencyInjection.Generated.GeneratedServiceDescriptor;
 
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -109,6 +110,215 @@ public sealed class GeneratedActivationActorTests
         Assert.Contains("GeneratedSequenceDescriptor", generatedText, StringComparison.Ordinal);
         Assert.Contains("ModuleInitializer", generatedText, StringComparison.Ordinal);
         Assert.Contains("GeneratedActivationRegistry.Register", generatedText, StringComparison.Ordinal);
+    }
+
+    // A sequence of a private nested type cannot be named by generated code; the container manifests it at run time.
+    [Fact]
+    public void PackageGeneratorLeavesARequestOfATypeTheCallSiteDoesNotNameToTheContainer()
+    {
+        // A generic helper's type parameter (NWDI010 before), a sequence of one, and a Type computed at run time: the
+        // container resolves each at run time, as upstream does, so the build neither fails nor names them.
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            public interface IClock { }
+            public sealed class Clock : IClock { }
+            public static class Composition
+            {
+                public static T Resolve<T>(IServiceProvider provider) where T : notnull => provider.GetRequiredService<T>();
+
+                public static IEnumerable<T> All<T>(IServiceProvider provider) => provider.GetServices<T>();
+
+                public static IEnumerable<T> Sequence<T>(IServiceProvider provider) where T : notnull =>
+                    provider.GetRequiredService<IEnumerable<T>>();
+
+                public static object? ByType(IServiceProvider provider, Type type) => provider.GetService(type);
+
+                public static void Configure(IServiceCollection services) => services.AddSingleton<IClock, Clock>();
+            }
+            """;
+        var (generatedText, generatorErrors, compilationErrors) = RunGenerator(source);
+
+        Assert.Empty(generatorErrors);
+        Assert.Empty(compilationErrors);
+        Assert.Contains("global::Fixture.Clock", generatedText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PackageGeneratorEmitsActivationForATypeOnlyActivatorUtilitiesNames()
+    {
+        // ActivatorUtilities activates a type no registration names, as upstream does through reflection: a type the call
+        // site names statically gets its activation metadata; an abstract one, or a Type computed at run time, is left
+        // to run time without failing the build.
+        const string source = """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            public interface IGreeter { }
+            public sealed class Greeter : IGreeter { }
+            public sealed class Consumer(IGreeter greeter, string name) { public IGreeter Greeter { get; } = greeter; public string Name { get; } = name; }
+            public sealed class Factoried(string name) { public string Name { get; } = name; }
+            public sealed class Fallback(IGreeter greeter) { public IGreeter Greeter { get; } = greeter; }
+            public sealed class ByTypeOf(IGreeter greeter) { public IGreeter Greeter { get; } = greeter; }
+            public abstract class Abstract { }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services, IServiceProvider provider, Type computed)
+                {
+                    services.AddSingleton<IGreeter, Greeter>();
+                    _ = ActivatorUtilities.CreateInstance<Consumer>(provider, "name");
+                    _ = ActivatorUtilities.CreateFactory(typeof(Factoried), new[] { typeof(string) });
+                    _ = ActivatorUtilities.GetServiceOrCreateInstance<Fallback>(provider);
+                    _ = ActivatorUtilities.CreateInstance(provider, typeof(ByTypeOf));
+                    _ = ActivatorUtilities.CreateInstance(provider, computed);
+                    _ = ActivatorUtilities.GetServiceOrCreateInstance<Abstract>(provider);
+                }
+            }
+            """;
+        // The fixture compilation also references the target assembly, which carries its own ActivatorUtilities; it is
+        // aliased here so the source binds Microsoft's, which the generator recognizes by name.
+        var (generatedText, generatorErrors, _) = RunGenerator(source, aliasTarget: true);
+
+        Assert.Empty(generatorErrors);
+        Assert.Contains("global::Fixture.Consumer", generatedText, StringComparison.Ordinal);
+        Assert.Contains("global::Fixture.Factoried", generatedText, StringComparison.Ordinal);
+        Assert.Contains("global::Fixture.Fallback", generatedText, StringComparison.Ordinal);
+        Assert.Contains("global::Fixture.ByTypeOf", generatedText, StringComparison.Ordinal);
+        Assert.DoesNotContain("global::Fixture.Abstract", generatedText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PackageGeneratorOrdersConstructorsOfOneLengthAsDeclared()
+    {
+        // As upstream sorts Type.GetConstructors(): longest first, then declaration order, whatever the signatures spell.
+        const string source = """
+            using System.Collections.Generic;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            public interface IWorker { }
+            public sealed class Worker : IWorker { }
+            public sealed class Ambiguity
+            {
+                public Ambiguity() { }
+                public Ambiguity(IWorker worker, int count = 1) { }
+                public Ambiguity(Inner inner, IEnumerable<IWorker> workers) { }
+                public sealed class Inner { }
+            }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services) => services.AddTransient<Ambiguity>();
+            }
+            """;
+        var (generatedText, generatorErrors, compilationErrors) = RunGenerator(source);
+
+        Assert.Empty(generatorErrors);
+        Assert.Empty(compilationErrors);
+        int declaredFirst = generatedText.IndexOf("typeof(global::Fixture.IWorker)", StringComparison.Ordinal);
+        int declaredSecond = generatedText.IndexOf("typeof(global::Fixture.Ambiguity.Inner)", StringComparison.Ordinal);
+        Assert.True(declaredFirst >= 0 && declaredSecond > declaredFirst, generatedText);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PackageGeneratorKeepsTheRegistrationOfATypeActivatorUtilitiesAlsoNames(bool registeredFirst)
+    {
+        // GetServiceOrCreateInstance pairs with a registration of the same type: the registration's lifetime stands in
+        // either source order.
+        string register = "services.AddSingleton<Fallback>();";
+        string activate = "_ = ActivatorUtilities.GetServiceOrCreateInstance<Fallback>(provider);";
+        string source = $$"""
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            public interface IGreeter { }
+            public sealed class Greeter : IGreeter { }
+            public sealed class Fallback(IGreeter greeter) { public IGreeter Greeter { get; } = greeter; }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services, IServiceProvider provider)
+                {
+                    services.AddSingleton<IGreeter, Greeter>();
+                    {{(registeredFirst ? register : activate)}}
+                    {{(registeredFirst ? activate : register)}}
+                }
+            }
+            """;
+        var (generatedText, generatorErrors, _) = RunGenerator(source, aliasTarget: true);
+
+        Assert.Empty(generatorErrors);
+        Assert.Contains("global::Fixture.Fallback", generatedText, StringComparison.Ordinal);
+        Assert.DoesNotContain("ServiceLifetime.Transient", generatedText, StringComparison.Ordinal);
+    }
+
+    private static (string Text, Diagnostic[] GeneratorErrors, Diagnostic[] CompilationErrors) RunGenerator(
+        string source,
+        bool aliasTarget = false)
+    {
+        var compilation = CreateCompilation(source);
+        if (aliasTarget)
+        {
+            var target = compilation.References.Single(reference => string.Equals(
+                reference.Display, typeof(GeneratedActivationDescriptor).Assembly.Location, StringComparison.OrdinalIgnoreCase));
+            compilation = compilation.ReplaceReference(target, target.WithAliases(["netwasmTarget"]));
+        }
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var generatedCompilation, out var generatorDiagnostics);
+        var text = string.Join(
+            "\n",
+            driver.GetRunResult().Results.Single().GeneratedSources.Select(sourceResult => sourceResult.SourceText.ToString()));
+        return (
+            text,
+            generatorDiagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray(),
+            generatedCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray());
+    }
+
+    [Fact]
+    public void PackageGeneratorLeavesASequenceOfATypeItCannotNameToTheContainer()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            public interface IClock { }
+            public sealed class Clock : IClock { }
+            public static class Composition
+            {
+                private interface IHidden { }
+
+                public static void Configure(IServiceCollection services, IServiceProvider provider)
+                {
+                    services.AddSingleton<IClock, Clock>();
+                    _ = provider.GetServices<IHidden>();
+                    _ = provider.GetRequiredService<IEnumerable<IHidden>>();
+                    _ = provider.GetServices<IClock>();
+                }
+            }
+            """;
+        var compilation = CreateCompilation(source);
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+
+        driver = driver.RunGeneratorsAndUpdateCompilation(
+            compilation,
+            out var generatedCompilation,
+            out var generatorDiagnostics);
+        var generatedText = string.Join(
+            "\n",
+            driver.GetRunResult().Results.Single().GeneratedSources.Select(sourceResult => sourceResult.SourceText.ToString()));
+
+        Assert.Empty(generatorDiagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+        Assert.DoesNotContain(
+            generatedCompilation.GetDiagnostics(),
+            diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain("IHidden", generatedText, StringComparison.Ordinal);
+        Assert.Contains("global::System.Collections.Generic.IEnumerable<global::Fixture.IClock>", generatedText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -664,7 +874,7 @@ public sealed class GeneratedActivationActorTests
     }
 
     [Fact]
-    public void PackageGeneratorRejectsLateBoundServiceTypesAndKeys()
+    public void PackageGeneratorLeavesLateBoundServiceTypesToTheContainerAndRejectsLateBoundKeys()
     {
         const string lateTypeSource = """
             using System;
@@ -681,7 +891,8 @@ public sealed class GeneratedActivationActorTests
             generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
             parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
         lateTypeDriver = lateTypeDriver.RunGenerators(lateTypeCompilation);
-        Assert.Contains(lateTypeDriver.GetRunResult().Diagnostics, diagnostic => diagnostic.Id == "NWDI010");
+        // A Type computed at run time is resolved by the container at run time, as upstream does.
+        Assert.DoesNotContain(lateTypeDriver.GetRunResult().Diagnostics, diagnostic => diagnostic.Id == "NWDI010");
 
         const string lateKeySource = """
             using System;
@@ -1527,6 +1738,332 @@ public sealed class GeneratedActivationActorTests
     {
         var type = assembly.GetType(facts.NamespaceName + "." + facts.TypeName)!;
         return (GeneratedActivationDescriptor)type.GetMethod("Create")!.Invoke(null, null)!;
+    }
+
+    // An application may register a type it marks obsolete, suppressing the warning where it registers it. The
+    // generated activation, sequence and open-generic code names that type too, and must not raise the obsoletion
+    // again: under TreatWarningsAsErrors it would fail a build the application's own code compiles cleanly.
+    [Fact]
+    public void GeneratedCodeRaisesNoWarningForAnObsoleteTypeTheApplicationRegisters()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Fixture;
+            [Obsolete("Use IClock.")]
+            public interface IOldClock { }
+            [Obsolete("Use Clock.", DiagnosticId = "FIX0001")]
+            public sealed class OldClock : IOldClock { }
+            [Obsolete("Use Repository<T>.", error: false)]
+            public sealed class OldRepository<T> { }
+            public sealed class Consumer
+            {
+            #pragma warning disable CS0618, FIX0001
+                public Consumer(IOldClock clock, IEnumerable<IOldClock> clocks, OldRepository<int> repository) { }
+            #pragma warning restore CS0618, FIX0001
+            }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services, IServiceProvider provider)
+                {
+            #pragma warning disable CS0618, FIX0001
+                    services.AddSingleton<IOldClock, OldClock>();
+                    services.AddSingleton(typeof(OldRepository<>));
+                    services.AddScoped<Consumer>();
+                    _ = provider.GetServices<IOldClock>();
+                    _ = provider.GetRequiredService<OldRepository<int>>();
+            #pragma warning restore CS0618, FIX0001
+                }
+            }
+            """;
+        var compilation = CreateCompilation(source);
+        Assert.Empty(compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+
+        driver = driver.RunGeneratorsAndUpdateCompilation(
+            compilation,
+            out var generatedCompilation,
+            out var generatorDiagnostics);
+        var result = driver.GetRunResult();
+        var generatedText = string.Join(
+            "\n",
+            result.Results.Single().GeneratedSources.Select(sourceResult => sourceResult.SourceText.ToString()));
+
+        Assert.Empty(generatorDiagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+        Assert.Contains("new global::Fixture.OldClock(", generatedText, StringComparison.Ordinal);
+        Assert.Contains("global::Fixture.OldRepository<", generatedText, StringComparison.Ordinal);
+        Assert.Empty(generatedCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning));
+    }
+
+    // An instance or factory registration hands the container the object, or the code that makes it: nothing is
+    // activated, whatever the overload names its parameter. TryAddSingleton<TService>(collection, TService instance)
+    // names it in lower case; a type with no public constructor must not be taken for an activation.
+    [Fact]
+    public void InstanceAndFactoryRegistrationsActivateNothingWhateverTheParameterIsCalled()
+    {
+        const string source = """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            using Microsoft.Extensions.DependencyInjection.Extensions;
+            namespace Fixture;
+            public sealed class Singleton
+            {
+                public static readonly Singleton Instance = new();
+                private Singleton() { }
+            }
+            public sealed class Made
+            {
+                private Made() { }
+                public static Made Create() => new();
+            }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services)
+                {
+                    services.TryAddSingleton(Singleton.Instance);
+                    services.TryAddSingleton<Made>(_ => Made.Create());
+                    services.AddSingleton(Singleton.Instance);
+                    services.TryAddEnumerable(ServiceDescriptor.Singleton(Singleton.Instance));
+                }
+            }
+            """;
+        var compilation = CreateCompilation(source);
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var generatedCompilation, out var generatorDiagnostics);
+        var result = driver.GetRunResult();
+        var generatedText = string.Join(
+            "\n",
+            result.Results.Single().GeneratedSources.Select(sourceResult => sourceResult.SourceText.ToString()));
+
+        Assert.Empty(generatorDiagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(result.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+        Assert.DoesNotContain(generatedCompilation.GetDiagnostics(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain("global::Fixture.Singleton(", generatedText, StringComparison.Ordinal);
+        Assert.DoesNotContain("global::Fixture.Made(", generatedText, StringComparison.Ordinal);
+    }
+
+    // A library's generic method that registers its type argument (as AddHostedService<T> does) publishes that as a
+    // fact; the application's call closes it, through a helper of its own that passes its type parameter on, and the
+    // application's generated code activates its type. The factory overload registers no activation.
+    [Fact]
+    public void AGenericMethodsRegistrationOfItsTypeArgumentIsActivatedWhereACallClosesIt()
+    {
+        const string library = """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            using Microsoft.Extensions.DependencyInjection.Extensions;
+            namespace FactLibrary;
+            public interface IThing { string Name { get; } }
+            public static class ThingExtensions
+            {
+                public static IServiceCollection AddThing<TThing>(this IServiceCollection services) where TThing : class, IThing
+                {
+                    services.TryAddEnumerable(ServiceDescriptor.Singleton<IThing, TThing>());
+                    return services;
+                }
+
+                public static IServiceCollection AddThing<TThing>(this IServiceCollection services, Func<IServiceProvider, TThing> factory)
+                    where TThing : class, IThing
+                {
+                    services.TryAddEnumerable(ServiceDescriptor.Singleton<IThing, TThing>(factory));
+                    return services;
+                }
+            }
+            """;
+        const string application = """
+            using Microsoft.Extensions.DependencyInjection;
+            using FactLibrary;
+            namespace FactApp;
+            public sealed class Dependency { }
+            public sealed class Thing(Dependency dependency) : IThing { public string Name => "thing"; }
+            public sealed class Other : IThing { public string Name => "other"; }
+            public static class Helpers
+            {
+                public static IServiceCollection AddThingTwice<T>(this IServiceCollection services) where T : class, IThing =>
+                    services.AddThing<T>().AddThing<T>();
+            }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services)
+                {
+                    services.AddSingleton<Dependency>();
+                    services.AddThingTwice<Thing>();
+                    services.AddThing<Other>(_ => new Other());
+                }
+            }
+            """;
+        var (libraryReference, libraryText) = CompileLibraryWithGenerator("FactLibrary", library);
+        var (_, applicationText, applicationDiagnostics) = RunGeneratorOn(
+            CreateCompilationNamed("FactApp", application).AddReferences(libraryReference));
+
+        Assert.Contains("GenericMethodFactAttribute", libraryText, StringComparison.Ordinal);
+        Assert.Contains("AddThing``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)", libraryText, StringComparison.Ordinal);
+        Assert.DoesNotContain("System.Func", libraryText, StringComparison.Ordinal);
+        Assert.Empty(applicationDiagnostics);
+        Assert.Contains("new global::FactApp.Thing(", applicationText, StringComparison.Ordinal);
+        Assert.DoesNotContain("new global::FactApp.Other(", applicationText, StringComparison.Ordinal);
+    }
+
+    // A library's generic method that requests a service built from its type argument (as ValidateOnStart<TOptions>
+    // requests IOptionsMonitor<TOptions>) publishes that as a fact; the application's call closes the request, and the
+    // library's open-generic registration of an internal implementation is closed for it in the application.
+    [Fact]
+    public void AGenericMethodsRequestOfAnOpenGenericServiceIsClosedWhereACallClosesIt()
+    {
+        const string library = """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace RequestLibrary;
+            public interface IRepository<T> { }
+            internal sealed class Repository<T> : IRepository<T> { }
+            public static class Repositories
+            {
+                public static IServiceCollection AddRepositories(this IServiceCollection services) =>
+                    services.AddTransient(typeof(IRepository<>), typeof(Repository<>));
+
+                public static IRepository<T> Use<T>(IServiceProvider provider) => provider.GetRequiredService<IRepository<T>>();
+            }
+            """;
+        const string application = """
+            using System;
+            using RequestLibrary;
+            namespace RequestApp;
+            public sealed class Order { }
+            public static class Composition
+            {
+                public static object Read(IServiceProvider provider) => Repositories.Use<Order>(provider);
+            }
+            """;
+        var (libraryReference, _) = CompileLibraryWithGenerator("RequestLibrary", library);
+        var (_, applicationText, applicationDiagnostics) = RunGeneratorOn(
+            CreateCompilationNamed("RequestApp", application).AddReferences(libraryReference));
+
+        Assert.Empty(applicationDiagnostics);
+        Assert.Contains("<global::RequestApp.Order>.Create()", applicationText, StringComparison.Ordinal);
+    }
+
+    // A generic method that registers a generic type over its type parameters cannot be closed by generated code in
+    // the caller; the call that needs it fails by name.
+    [Fact]
+    public void ACallOfAGenericMethodWhoseRegistrationCannotBeClosedFailsByName()
+    {
+        const string library = """
+            using Microsoft.Extensions.DependencyInjection;
+            namespace WrapLibrary;
+            public interface IWrapper { }
+            public sealed class Wrapper<T> : IWrapper { }
+            public static class Wrapping
+            {
+                public static IServiceCollection AddWrapped<T>(this IServiceCollection services) =>
+                    services.AddSingleton<IWrapper, Wrapper<T>>();
+            }
+            """;
+        const string application = """
+            using Microsoft.Extensions.DependencyInjection;
+            using WrapLibrary;
+            namespace WrapApp;
+            public sealed class Order { }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services) => services.AddWrapped<Order>();
+            }
+            """;
+        var (libraryReference, _) = CompileLibraryWithGenerator("WrapLibrary", library);
+        var (_, _, applicationDiagnostics) = RunGeneratorOn(
+            CreateCompilationNamed("WrapApp", application).AddReferences(libraryReference));
+
+        var diagnostic = Assert.Single(applicationDiagnostics);
+        Assert.Equal("NWDI021", diagnostic.Id);
+        Assert.Contains("Wrapper<T>", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    // Generated code lives outside the registering type: a private nested implementation fails by name, not with a
+    // compiler error in generated code.
+    [Fact]
+    public void ARegistrationOfAPrivateNestedTypeFailsByName()
+    {
+        const string source = """
+            using Microsoft.Extensions.DependencyInjection;
+            namespace PrivateFixture;
+            public interface IClock { }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services) => services.AddSingleton<IClock, Clock>();
+
+                private sealed class Clock : IClock { }
+            }
+            """;
+        var (_, _, diagnostics) = RunGeneratorOn(CreateCompilation(source));
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("NWDI022", diagnostic.Id);
+        Assert.Contains("Composition.Clock", diagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    // ServiceDescriptor's factories name an activation whatever adds the descriptor.
+    [Fact]
+    public void ServiceDescriptorFactoriesAreRegistrations()
+    {
+        const string source = """
+            using Microsoft.Extensions.DependencyInjection;
+            using Microsoft.Extensions.DependencyInjection.Extensions;
+            namespace DescriptorFixture;
+            public interface IClock { }
+            public sealed class Clock : IClock { }
+            public interface ICalendar { }
+            public sealed class Calendar : ICalendar { }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services)
+                {
+                    services.TryAddEnumerable(ServiceDescriptor.Singleton<IClock, Clock>());
+                    services.Add(ServiceDescriptor.Describe(typeof(ICalendar), typeof(Calendar), ServiceLifetime.Scoped));
+                }
+            }
+            """;
+        var (_, generatedText, diagnostics) = RunGeneratorOn(CreateCompilation(source));
+
+        Assert.Empty(diagnostics);
+        Assert.Contains("new global::DescriptorFixture.Clock(", generatedText, StringComparison.Ordinal);
+        Assert.Contains("new global::DescriptorFixture.Calendar(", generatedText, StringComparison.Ordinal);
+    }
+
+    private static (MetadataReference Reference, string GeneratedText) CompileLibraryWithGenerator(string name, string source)
+    {
+        var (compilation, generatedText, diagnostics) = RunGeneratorOn(CreateCompilationNamed(name, source));
+        Assert.Empty(diagnostics);
+        using var stream = new MemoryStream();
+        var emit = compilation.Emit(stream);
+        Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)));
+        return (MetadataReference.CreateFromImage(stream.ToArray()), generatedText);
+    }
+
+    // The generator's errors and the generated compilation's errors, with every generated source's text.
+    private static (Compilation Compilation, string GeneratedText, IReadOnlyList<Diagnostic> Errors) RunGeneratorOn(CSharpCompilation compilation)
+    {
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var generatedCompilation, out var generatorDiagnostics);
+        var result = driver.GetRunResult();
+        Assert.Null(result.Results.Single().Exception);
+        var generatedText = string.Join(
+            "\n",
+            result.Results.Single().GeneratedSources.Select(sourceResult => sourceResult.SourceText.ToString()));
+        var errors = generatorDiagnostics
+            .Concat(result.Diagnostics)
+            .Concat(generatedCompilation.GetDiagnostics())
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .GroupBy(diagnostic => diagnostic.ToString())
+            .Select(group => group.First())
+            .ToArray();
+        return (generatedCompilation, generatedText, errors);
     }
 
     private static CSharpCompilation CreateCompilation(params string[] sources)

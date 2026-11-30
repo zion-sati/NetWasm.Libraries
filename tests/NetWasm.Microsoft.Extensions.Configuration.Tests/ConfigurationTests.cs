@@ -160,6 +160,29 @@ public sealed class ConfigurationTests
         await Assert.That(existing.Tags.Length).IsEqualTo(1);
     }
 
+    // A bound type may mark members obsolete, under any diagnostic id. The generated binding names each one, and
+    // must not raise the obsoletion again: this project treats warnings as errors.
+    [Test]
+    public async Task GeneratedBindingBindsObsoleteMembersWithoutWarnings()
+    {
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new[]
+            {
+                new KeyValuePair<string, string?>("Old", "3"),
+                new KeyValuePair<string, string?>("Legacy", "kept"),
+                new KeyValuePair<string, string?>("Retired:Label", "child"),
+            })
+            .Build();
+
+        ObsoleteSettings settings = configuration.Get<ObsoleteSettings>()!;
+
+#pragma warning disable CS0612, CS0618, FIX0002
+        await Assert.That(settings.Old).IsEqualTo(3);
+        await Assert.That(settings.Legacy).IsEqualTo("kept");
+        await Assert.That(settings.Retired.Label).IsEqualTo("child");
+#pragma warning restore CS0612, CS0618, FIX0002
+    }
+
     [Test]
     public async Task GeneratedBindingClearsNullableValuesForEmptyAndExplicitNullKeys()
     {
@@ -492,6 +515,25 @@ public sealed class ConfigurationTests
         public IDictionary<string, SettingsChild> Children { get; set; } = new Dictionary<string, SettingsChild>();
         public IReadOnlyDictionary<int, string>? Names { get; set; }
         public Dictionary<Mode, string> ByMode { get; set; } = new();
+    }
+
+    public sealed class ObsoleteSettings
+    {
+        [Obsolete]
+        public int Old { get; set; }
+
+        [Obsolete("Use Name.", DiagnosticId = "FIX0002")]
+        public string Legacy { get; set; } = string.Empty;
+
+#pragma warning disable CS0618
+        public RetiredChild Retired { get; set; } = new();
+#pragma warning restore CS0618
+    }
+
+    [Obsolete("Use DetailedChild.")]
+    public sealed class RetiredChild
+    {
+        public string Label { get; set; } = string.Empty;
     }
 
     public sealed class NullableDefaultSettings

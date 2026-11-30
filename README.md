@@ -59,6 +59,12 @@ the ports, even when they bring Microsoft's package into the application.
 [![NuGet: NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions)
 [![NuGet: NetWasm.Microsoft.Extensions.Caching.Memory](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Caching.Memory-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Caching.Memory)
 [![NuGet: NetWasm.Microsoft.Extensions.Http](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Http-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Http)
+[![NuGet: NetWasm.Microsoft.Extensions.Hosting](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Hosting-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Hosting)
+[![NuGet: NetWasm.Microsoft.Extensions.Hosting.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Hosting.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Hosting.Abstractions)
+[![NuGet: NetWasm.Microsoft.Extensions.Diagnostics](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Diagnostics-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Diagnostics)
+[![NuGet: NetWasm.Microsoft.Extensions.Diagnostics.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Diagnostics.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Diagnostics.Abstractions)
+[![NuGet: NetWasm.Microsoft.Extensions.Logging.Configuration](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Configuration-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Configuration)
+[![NuGet: NetWasm.Microsoft.Extensions.Logging.Debug](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Debug-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Debug)
 
 See [building and testing](docs/building-and-testing.md),
 [upstream provenance](UPSTREAM_PROVENANCE.md), and the

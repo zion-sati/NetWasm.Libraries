@@ -25,10 +25,30 @@ public class OptionsBuilder<TOptions> where TOptions : class
         return this;
     }
 
+    public virtual OptionsBuilder<TOptions> Configure<TDep>(Action<TOptions, TDep> configureOptions)
+        where TDep : class
+    {
+        ArgumentNullException.ThrowIfNull(configureOptions);
+
+        Services.AddTransient<IConfigureOptions<TOptions>>(sp =>
+            new ConfigureNamedOptions<TOptions, TDep>(Name, sp.GetRequiredService<TDep>(), configureOptions));
+        return this;
+    }
+
     public virtual OptionsBuilder<TOptions> PostConfigure(Action<TOptions> configureOptions)
     {
         ArgumentNullException.ThrowIfNull(configureOptions);
         Services.AddSingleton<IPostConfigureOptions<TOptions>>(new PostConfigureOptions<TOptions>(Name, configureOptions));
+        return this;
+    }
+
+    public virtual OptionsBuilder<TOptions> PostConfigure<TDep>(Action<TOptions, TDep> configureOptions)
+        where TDep : class
+    {
+        ArgumentNullException.ThrowIfNull(configureOptions);
+
+        Services.AddTransient<IPostConfigureOptions<TOptions>>(sp =>
+            new PostConfigureOptions<TOptions, TDep>(Name, sp.GetRequiredService<TDep>(), configureOptions));
         return this;
     }
 

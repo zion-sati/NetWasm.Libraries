@@ -73,6 +73,47 @@ public static partial class ConfigurationBinder
     public static decimal ParseDecimal(string value, string? path) => Convert(value, path, static text =>
         Number(text, "Decimal", static trimmed => decimal.Parse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture)));
 
+    // HalfConverter's: a floating-point number, no hexadecimal.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static Half ParseHalf(string value, string? path) => Convert(value, path, static text =>
+        Number(text, "Half", static trimmed => Half.Parse(trimmed, CultureInfo.InvariantCulture)));
+
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static Int128 ParseInt128(string value, string? path) =>
+        Integer(value, path, static (text, styles) => Int128.Parse(text, styles, CultureInfo.InvariantCulture));
+
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static UInt128 ParseUInt128(string value, string? path) =>
+        Integer(value, path, static (text, styles) => UInt128.Parse(text, styles, CultureInfo.InvariantCulture));
+
+    // CultureInfoConverter's with an invariant string: empty or "(Default)" is the invariant culture, otherwise the
+    // culture of that name, or the first whose name starts with it.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static CultureInfo ParseCultureInfo(string value, string? path) => Convert(value, path, static text =>
+    {
+        if (text.Length == 0 || text == "(Default)") return CultureInfo.InvariantCulture;
+        try
+        {
+            return new CultureInfo(text);
+        }
+        catch (CultureNotFoundException)
+        {
+        }
+        foreach (CultureInfo culture in CultureInfo.GetCultures(CultureTypes.AllCultures))
+        {
+            if (culture.Name.StartsWith(text, StringComparison.CurrentCulture)) return culture;
+        }
+        throw new ArgumentException($"The {text} culture cannot be converted to a CultureInfo object on this computer.", nameof(value));
+    });
+
+    // A type whose [TypeConverter] converts it, through that converter with an invariant string.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static T ParseWithConverter<T>(TypeConverter converter, string value, string? path)
+    {
+        ArgumentNullException.ThrowIfNull(converter);
+        return Convert(value, path, text => (T)converter.ConvertFromInvariantString(text)!);
+    }
+
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static DateTime ParseDateTime(string value, string? path) => Convert(value, path, static text =>
         text.Trim() is { Length: > 0 } trimmed ? DateTime.Parse(trimmed, CultureInfo.InvariantCulture) : DateTime.MinValue);
@@ -109,10 +150,21 @@ public static partial class ConfigurationBinder
     public static byte[] ParseBase64(string value, string? path) =>
         Convert(value, path, static text => System.Convert.FromBase64String(text));
 
-    // EnumConverter's: a name, a number or a comma-separated list of either, ignoring case.
+    // EnumConverter's: a name, a number or a comma-separated list of either, ignoring case; a failure is its
+    // FormatException naming the value and the enum.
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static TEnum ParseEnum<TEnum>(string value, string? path)
-        where TEnum : struct, Enum => Convert(value, path, static text => Enum.Parse<TEnum>(text.Trim(), ignoreCase: true));
+        where TEnum : struct, Enum => Convert(value, path, static text =>
+        {
+            try
+            {
+                return Enum.Parse<TEnum>(text.Trim(), ignoreCase: true);
+            }
+            catch (Exception exception)
+            {
+                throw new FormatException($"{text} is not a valid value for {typeof(TEnum).Name}.", exception);
+            }
+        });
 
     // A value of T for GetValue<T>, where the generator registers T's conversion, as for an enum.
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -149,6 +201,10 @@ public static partial class ConfigurationBinder
         if (typeof(T) == typeof(TimeOnly) || typeof(T) == typeof(TimeOnly?)) return (T)(object)ParseTimeOnly(value, path);
         if (typeof(T) == typeof(TimeSpan) || typeof(T) == typeof(TimeSpan?)) return (T)(object)ParseTimeSpan(value, path);
         if (typeof(T) == typeof(Guid) || typeof(T) == typeof(Guid?)) return (T)(object)ParseGuid(value, path);
+        if (typeof(T) == typeof(Half) || typeof(T) == typeof(Half?)) return (T)(object)ParseHalf(value, path);
+        if (typeof(T) == typeof(Int128) || typeof(T) == typeof(Int128?)) return (T)(object)ParseInt128(value, path);
+        if (typeof(T) == typeof(UInt128) || typeof(T) == typeof(UInt128?)) return (T)(object)ParseUInt128(value, path);
+        if (typeof(T) == typeof(CultureInfo)) return (T)(object)ParseCultureInfo(value, path);
         if (typeof(T) == typeof(Uri)) return (T)(object?)ParseUri(value, path)!;
         if (typeof(T) == typeof(Version)) return (T)(object)ParseVersion(value, path);
         if (typeof(T) == typeof(byte[])) return (T)(object)ParseBase64(value, path);
