@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection.ServiceLookup;
 
@@ -63,7 +64,7 @@ public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService,
     {
         ArgumentNullException.ThrowIfNull(serviceType);
         var service = GetService(serviceType);
-        return service ?? throw new InvalidOperationException("No service is registered for the requested service type.");
+        return service ?? throw new InvalidOperationException(ServiceLookup.SR.Format(ServiceLookup.SR.NoServiceRegistered, serviceType));
     }
 
     public object? GetKeyedService(Type serviceType, object? serviceKey)
@@ -77,8 +78,7 @@ public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService,
     {
         ArgumentNullException.ThrowIfNull(serviceType);
         ValidateServiceKey(serviceType, serviceKey);
-        return GetKeyedService(serviceType, serviceKey)
-            ?? throw new InvalidOperationException("No keyed service is registered for the requested service type and key.");
+        return GetKeyedService(serviceType, serviceKey) ?? throw NoRegisteredService(serviceType, serviceKey);
     }
 
     public IServiceScope CreateScope()
@@ -117,7 +117,7 @@ public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService,
         {
             if (_callSiteValidator is not null)
             {
-                CallSiteValidator.ValidateResolution(callSite, scope);
+                _callSiteValidator.ValidateResolution(callSite, scope);
             }
         }
 
@@ -153,7 +153,7 @@ public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService,
             selectedIdentity);
         if (callSite is not ConstructorCallSite constructor)
         {
-            throw new InvalidOperationException("Generated activation metadata is required for implementation-type registrations.");
+            throw ServiceLookup.CallSiteFactory.MissingActivation(instanceType);
         }
 
         return CallSiteRuntimeResolver.Instance.ResolveGenerated(constructor, scope, parameters);
@@ -186,26 +186,35 @@ public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService,
             }
             catch (Exception exception)
             {
-                failures.Add(exception);
+                failures.Add(new InvalidOperationException(
+                    $"Error while validating the service descriptor '{descriptor}': {exception.Message}", exception));
             }
         }
 
         if (failures.Count != 0)
         {
-            throw new AggregateException("Some services are not able to be constructed.", failures.ToArray());
+            throw new AggregateException("Some services are not able to be constructed", failures.ToArray());
         }
     }
+
+    // Upstream's GetRequiredKeyedService: a null key reports the type, any other key the type and the key's type.
+    internal static InvalidOperationException NoRegisteredService(Type serviceType, object? serviceKey) =>
+        serviceKey is null
+            ? new InvalidOperationException(ServiceLookup.SR.Format(ServiceLookup.SR.NoServiceRegistered, serviceType))
+            : new InvalidOperationException(ServiceLookup.SR.Format(ServiceLookup.SR.NoKeyedServiceRegistered, serviceType, serviceKey.GetType()));
 
     private void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(_disposed, typeof(ServiceProvider));
     }
 
+    // As upstream without dynamic code, which NetWasm never has: an array of a value type may not have been compiled.
+    internal static bool VerifyAotCompatibility => true;
+
     internal static void ValidateServiceKey(Type serviceType, object? serviceKey)
     {
         ArgumentNullException.ThrowIfNull(serviceType);
-        if (ReferenceEquals(serviceKey, KeyedService.AnyKey) &&
-            !ActivatorUtilities.TryGetGeneratedSequence(serviceType, KeyedService.AnyKey, out _))
+        if (ReferenceEquals(serviceKey, KeyedService.AnyKey) && !CallSiteFactory.IsEnumerable(serviceType))
         {
             throw new InvalidOperationException("KeyedService.AnyKey cannot be used to resolve a single service.");
         }

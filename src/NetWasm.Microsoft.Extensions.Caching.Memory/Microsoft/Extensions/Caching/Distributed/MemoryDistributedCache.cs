@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Microsoft.Extensions.Caching.Distributed;
 
-public sealed class MemoryDistributedCache : IDistributedCache, IDisposable
+public class MemoryDistributedCache : IDistributedCache, IDisposable
 {
     private readonly MemoryCache _cache;
 

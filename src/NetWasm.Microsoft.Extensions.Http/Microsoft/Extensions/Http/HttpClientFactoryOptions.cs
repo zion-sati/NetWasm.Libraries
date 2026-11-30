@@ -5,7 +5,7 @@ using System.Threading;
 
 namespace Microsoft.Extensions.Http;
 
-public sealed class HttpClientFactoryOptions
+public class HttpClientFactoryOptions
 {
     private TimeSpan _handlerLifetime = TimeSpan.FromMinutes(2);
 

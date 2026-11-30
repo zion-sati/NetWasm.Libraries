@@ -55,7 +55,7 @@ internal sealed class ServiceProviderEngineScope : IServiceScope, IServiceProvid
     public object GetRequiredKeyedService(Type serviceType, object? serviceKey)
     {
         var service = GetKeyedService(serviceType, serviceKey);
-        return service ?? throw new InvalidOperationException("No keyed service is registered for the requested service type and key.");
+        return service ?? throw global::Microsoft.Extensions.DependencyInjection.ServiceProvider.NoRegisteredService(serviceType, serviceKey);
     }
 
     object? IGeneratedActivator.Create(Type instanceType, object?[] parameters, Type?[] parameterTypes, string? selectedIdentity) =>

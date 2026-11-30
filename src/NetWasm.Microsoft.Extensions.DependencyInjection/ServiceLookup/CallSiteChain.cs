@@ -3,32 +3,77 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
+using Microsoft.Extensions.Internal;
 
 namespace Microsoft.Extensions.DependencyInjection.ServiceLookup;
 
+// Upstream's CallSiteChain: the services being resolved, in order, with the implementation type each one activates,
+// so a circular dependency reports its whole resolution path.
 internal sealed class CallSiteChain
 {
-    private readonly List<ServiceIdentifier> _chain = new();
+    private readonly Dictionary<ServiceIdentifier, ChainItemInfo> _callSiteChain = new();
 
     internal void CheckCircularDependency(ServiceIdentifier serviceIdentifier)
     {
-        if (_chain.Contains(serviceIdentifier))
+        if (_callSiteChain.ContainsKey(serviceIdentifier))
         {
-            throw new InvalidOperationException("A circular dependency was detected in the service graph.");
+            throw new InvalidOperationException(CreateCircularDependencyExceptionMessage(serviceIdentifier));
         }
-
-        _chain.Add(serviceIdentifier);
     }
 
-    internal void Remove(ServiceIdentifier serviceIdentifier)
+    internal void Remove(ServiceIdentifier serviceIdentifier) => _callSiteChain.Remove(serviceIdentifier);
+
+    internal void Add(ServiceIdentifier serviceIdentifier, Type? implementationType = null) =>
+        _callSiteChain[serviceIdentifier] = new ChainItemInfo(_callSiteChain.Count, implementationType);
+
+    private string CreateCircularDependencyExceptionMessage(ServiceIdentifier serviceIdentifier)
     {
-        for (var index = _chain.Count - 1; index >= 0; index--)
+        var messageBuilder = new StringBuilder();
+        messageBuilder.Append(SR.Format(SR.CircularDependencyException, TypeNameHelper.GetTypeDisplayName(serviceIdentifier.ServiceType)));
+        messageBuilder.AppendLine();
+
+        AppendResolutionPath(messageBuilder, serviceIdentifier);
+
+        return messageBuilder.ToString();
+    }
+
+    private void AppendResolutionPath(StringBuilder builder, ServiceIdentifier currentlyResolving)
+    {
+        var ordered = new List<KeyValuePair<ServiceIdentifier, ChainItemInfo>>(_callSiteChain);
+        ordered.Sort((a, b) => a.Value.Order.CompareTo(b.Value.Order));
+
+        foreach (KeyValuePair<ServiceIdentifier, ChainItemInfo> pair in ordered)
         {
-            if (_chain[index].Equals(serviceIdentifier))
+            ServiceIdentifier serviceIdentifier = pair.Key;
+            Type? implementationType = pair.Value.ImplementationType;
+            if (implementationType == null || serviceIdentifier.ServiceType == implementationType)
             {
-                _chain.RemoveAt(index);
-                return;
+                builder.Append(TypeNameHelper.GetTypeDisplayName(serviceIdentifier.ServiceType));
             }
+            else
+            {
+                builder.Append(TypeNameHelper.GetTypeDisplayName(serviceIdentifier.ServiceType))
+                       .Append('(')
+                       .Append(TypeNameHelper.GetTypeDisplayName(implementationType))
+                       .Append(')');
+            }
+
+            builder.Append(" -> ");
+        }
+
+        builder.Append(TypeNameHelper.GetTypeDisplayName(currentlyResolving.ServiceType));
+    }
+
+    private readonly struct ChainItemInfo
+    {
+        public int Order { get; }
+        public Type? ImplementationType { get; }
+
+        public ChainItemInfo(int order, Type? implementationType)
+        {
+            Order = order;
+            ImplementationType = implementationType;
         }
     }
 }

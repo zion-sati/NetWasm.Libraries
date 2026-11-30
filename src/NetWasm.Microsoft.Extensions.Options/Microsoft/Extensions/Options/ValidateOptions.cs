@@ -33,7 +33,6 @@ public class ValidateOptions<TOptions> : IValidateOptions<TOptions> where TOptio
 /// <summary>Validates an options instance with one generated DI dependency.</summary>
 public class ValidateOptions<TOptions, TDependency> : IValidateOptions<TOptions>
     where TOptions : class
-    where TDependency : class
 {
     public ValidateOptions(
         string? name,
@@ -42,7 +41,7 @@ public class ValidateOptions<TOptions, TDependency> : IValidateOptions<TOptions>
         string failureMessage)
     {
         Name = name;
-        Dependency = dependency ?? throw new ArgumentNullException(nameof(dependency));
+        Dependency = dependency;
         Validation = validation ?? throw new ArgumentNullException(nameof(validation));
         FailureMessage = failureMessage ?? throw new ArgumentNullException(nameof(failureMessage));
     }

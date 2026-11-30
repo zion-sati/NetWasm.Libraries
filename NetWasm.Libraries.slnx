@@ -9,6 +9,12 @@
     <Project Path="src/NetWasm.Microsoft.Extensions.Logging.Abstractions/NetWasm.Microsoft.Extensions.Logging.Abstractions.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Logging/NetWasm.Microsoft.Extensions.Logging.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Options/NetWasm.Microsoft.Extensions.Options.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Diagnostics.Abstractions/NetWasm.Microsoft.Extensions.Diagnostics.Abstractions.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Diagnostics/NetWasm.Microsoft.Extensions.Diagnostics.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Logging.Configuration/NetWasm.Microsoft.Extensions.Logging.Configuration.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Logging.Debug/NetWasm.Microsoft.Extensions.Logging.Debug.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Hosting.Abstractions/NetWasm.Microsoft.Extensions.Hosting.Abstractions.csproj" />
+    <Project Path="src/NetWasm.Microsoft.Extensions.Hosting/NetWasm.Microsoft.Extensions.Hosting.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj" />

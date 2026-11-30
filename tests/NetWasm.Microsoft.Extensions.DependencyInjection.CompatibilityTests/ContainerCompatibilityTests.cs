@@ -233,6 +233,28 @@ public sealed class ContainerCompatibilityTests
         }
     }
 
+    // A sequence the registration generator cannot see requested, such as one a library's generic method asks for (as
+    // SwitchMediator's service provider adapter does for a notification's handlers), resolves every registration in
+    // order, and the container reports it as a service, as upstream manifests IEnumerable<T> for any T.
+    [Test]
+    public async Task ASequenceRequestedOnlyThroughAGenericMethodResolvesEveryRegistration()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IHeard>(_ => new Heard("first"));
+        services.AddScoped<IHeard>(_ => new Heard("second"));
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var heard = new List<string>();
+        foreach (var listener in StockServiceResolver.Resolve<IEnumerable<IHeard>>(scope.ServiceProvider))
+        {
+            heard.Add(listener.Name);
+        }
+
+        await Assert.That(string.Join(",", heard)).IsEqualTo("first,second");
+        await Assert.That(provider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IEnumerable<IHeard>))).IsTrue();
+    }
+
     [Test]
     public async Task FactoryInstanceAndKeyedRegistrationsPreservePublicBehavior()
     {
@@ -456,6 +478,16 @@ public sealed class ContainerCompatibilityTests
     private interface ITransientValue;
 
     private sealed class TransientValue : ITransientValue;
+
+    private interface IHeard
+    {
+        string Name { get; }
+    }
+
+    private sealed class Heard(string name) : IHeard
+    {
+        public string Name { get; } = name;
+    }
 
     private interface IChoice
     {

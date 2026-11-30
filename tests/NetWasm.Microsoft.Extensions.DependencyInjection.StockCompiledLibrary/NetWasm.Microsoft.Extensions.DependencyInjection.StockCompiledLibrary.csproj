@@ -10,6 +10,7 @@
   <ItemGroup>
     <Using Remove="Xunit" />
     <Compile Include="StockGreetingServiceCollectionExtensions.cs" />
+    <Compile Include="StockServiceResolver.cs" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
   </ItemGroup>
 </Project>

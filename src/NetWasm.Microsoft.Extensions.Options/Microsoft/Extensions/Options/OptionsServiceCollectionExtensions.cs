@@ -20,9 +20,23 @@ namespace Microsoft.Extensions.DependencyInjection
             return services;
         }
 
-        public static Microsoft.Extensions.Options.OptionsBuilder<TOptions> AddOptions<TOptions>(
+        public static Microsoft.Extensions.Options.OptionsBuilder<TOptions> AddOptionsWithValidateOnStart<TOptions>(
             this IServiceCollection services,
             string? name = null)
+            where TOptions : class
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            services.AddOptions();
+            return new Microsoft.Extensions.Options.OptionsBuilder<TOptions>(services, name ?? Microsoft.Extensions.Options.Options.DefaultName).ValidateOnStart();
+        }
+
+        public static Microsoft.Extensions.Options.OptionsBuilder<TOptions> AddOptions<TOptions>(this IServiceCollection services)
+            where TOptions : class
+            => services.AddOptions<TOptions>(Microsoft.Extensions.Options.Options.DefaultName);
+
+        public static Microsoft.Extensions.Options.OptionsBuilder<TOptions> AddOptions<TOptions>(
+            this IServiceCollection services,
+            string? name)
             where TOptions : class
         {
             ArgumentNullException.ThrowIfNull(services);
@@ -39,29 +53,34 @@ namespace Microsoft.Extensions.DependencyInjection
         {
             ArgumentNullException.ThrowIfNull(services);
             ArgumentNullException.ThrowIfNull(configureOptions);
-            services.AddOptions<TOptions>(name).Configure(configureOptions);
+            services.AddOptions();
+            services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<TOptions>>(
+                new Microsoft.Extensions.Options.ConfigureNamedOptions<TOptions>(name, configureOptions));
             return services;
         }
 
         public static IServiceCollection ConfigureAll<TOptions>(this IServiceCollection services, Action<TOptions> configureOptions)
             where TOptions : class
-        {
-            ArgumentNullException.ThrowIfNull(services);
-            ArgumentNullException.ThrowIfNull(configureOptions);
-            services.AddOptions<TOptions>();
-            services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<TOptions>>(
-                new Microsoft.Extensions.Options.ConfigureNamedOptions<TOptions>(name: null, configureOptions));
-            return services;
-        }
+            => services.Configure(name: null, configureOptions: configureOptions);
 
-        public static IServiceCollection PostConfigure<TOptions>(
-            this IServiceCollection services,
-            Action<TOptions> configureOptions)
+        public static IServiceCollection PostConfigure<TOptions>(this IServiceCollection services, Action<TOptions> configureOptions)
+            where TOptions : class
+            => services.PostConfigure(Microsoft.Extensions.Options.Options.DefaultName, configureOptions);
+
+        public static IServiceCollection PostConfigure<TOptions>(this IServiceCollection services, string? name, Action<TOptions> configureOptions)
             where TOptions : class
         {
             ArgumentNullException.ThrowIfNull(services);
-            return services.AddOptions<TOptions>().PostConfigure(configureOptions).Services;
+            ArgumentNullException.ThrowIfNull(configureOptions);
+            services.AddOptions();
+            services.AddSingleton<Microsoft.Extensions.Options.IPostConfigureOptions<TOptions>>(
+                new Microsoft.Extensions.Options.PostConfigureOptions<TOptions>(name, configureOptions));
+            return services;
         }
+
+        public static IServiceCollection PostConfigureAll<TOptions>(this IServiceCollection services, Action<TOptions> configureOptions)
+            where TOptions : class
+            => services.PostConfigure(name: null, configureOptions: configureOptions);
 
     }
 }

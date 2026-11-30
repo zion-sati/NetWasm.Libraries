@@ -1,0 +1,39 @@
+<Project Sdk="NetWasm.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Microsoft.Extensions.Logging.Debug</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <IsPackable>true</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);NET;NETWASM</DefineConstants>
+    <PackageId>NetWasm.Microsoft.Extensions.Logging.Debug</PackageId>
+    <Version>$(NetWasmMicrosoftExtensionsLoggingDebugPackageVersion)</Version>
+    <PackageVersion>$(NetWasmMicrosoftExtensionsLoggingDebugPackageVersion)</PackageVersion>
+    <Description>NetWasm port of Microsoft.Extensions.Logging.Debug: a logger that writes to System.Diagnostics.Debug.</Description>
+    <PackageTags>netwasm;microsoft;extensions;logging;debug</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' == ''">false</PublishRepositoryUrl>
+    <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' != ''">true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions"
+                      Version="$(NetWasmDependencyInjectionAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection"
+                      Version="$(NetWasmDependencyInjectionPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Abstractions"
+                      Version="$(NetWasmLoggingAbstractionsPackageVersion)" />
+    <PackageReference Include="NetWasm.Microsoft.Extensions.Logging"
+                      Version="$(NetWasmLoggingPackageVersion)" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

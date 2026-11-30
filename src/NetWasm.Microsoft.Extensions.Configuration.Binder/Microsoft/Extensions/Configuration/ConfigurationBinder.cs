@@ -10,7 +10,9 @@ public static partial class ConfigurationBinder
         ArgumentNullException.ThrowIfNull(configuration);
         if (BinderRegistry<T>.Factory is null)
             throw new NotSupportedException("ConfigurationBinder.Get<T> requires the NetWasm configuration binding generator for this closed T.");
-        return BinderRegistry<T>.Factory(configuration, new BinderOptions());
+        // As upstream: an object is created only for a section with children.
+        var options = new BinderOptions();
+        return HasChildren(configuration, options, typeof(T)) ? BinderRegistry<T>.Factory(configuration, options) : default;
     }
 
     public static T? Get<T>(this IConfiguration configuration, Action<BinderOptions>? configureOptions)
@@ -21,7 +23,7 @@ public static partial class ConfigurationBinder
         ValidateOptions(options);
         if (BinderRegistry<T>.Factory is null)
             throw new NotSupportedException("ConfigurationBinder.Get<T> requires the NetWasm configuration binding generator for this closed T.");
-        return BinderRegistry<T>.Factory(configuration, options);
+        return HasChildren(configuration, options, typeof(T)) ? BinderRegistry<T>.Factory(configuration, options) : default;
     }
 
     public static void Bind<T>(this IConfiguration configuration, T instance)
@@ -95,8 +97,6 @@ public static partial class ConfigurationBinder
     {
         if (options.BindNonPublicProperties)
             throw new NotSupportedException("NetWasm configuration binding does not support non-public properties.");
-        if (options.ErrorOnUnknownConfiguration)
-            throw new NotSupportedException("NetWasm configuration binding does not support ErrorOnUnknownConfiguration yet.");
     }
 
     private static class BinderRegistry<T>

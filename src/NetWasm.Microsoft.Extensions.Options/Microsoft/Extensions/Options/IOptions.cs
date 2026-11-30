@@ -18,7 +18,7 @@ namespace Microsoft.Extensions.Options
     }
 
     /// <summary>Provides the current options instance.</summary>
-    public interface IOptionsMonitor<out TOptions> where TOptions : class
+    public interface IOptionsMonitor<out TOptions>
     {
         TOptions CurrentValue { get; }
         TOptions Get(string? name);

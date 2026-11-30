@@ -60,7 +60,9 @@ internal sealed class CallSiteRuntimeResolver : CallSiteVisitor<ServiceProviderE
             }
             else
             {
-                ThrowHelper.ThrowNoService();
+                // ActivatorUtilities' UnableToResolveService: no service, no supplied argument and no default value.
+                throw new InvalidOperationException(SR.Format(
+                    SR.CannotResolveService, callSite.Activation.Parameters[index].ParameterType, callSite.ImplementationType));
             }
         }
 

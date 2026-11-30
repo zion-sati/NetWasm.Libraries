@@ -10,9 +10,15 @@
     "NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions",
     "NetWasm.Microsoft.Extensions.Caching.Memory",
     "NetWasm.Microsoft.Extensions.Configuration.Binder",
+    "NetWasm.Microsoft.Extensions.Diagnostics",
+    "NetWasm.Microsoft.Extensions.Diagnostics.Abstractions",
+    "NetWasm.Microsoft.Extensions.Hosting",
+    "NetWasm.Microsoft.Extensions.Hosting.Abstractions",
     "NetWasm.Microsoft.Extensions.Http",
     "NetWasm.Microsoft.Extensions.Logging",
     "NetWasm.Microsoft.Extensions.Logging.Abstractions",
+    "NetWasm.Microsoft.Extensions.Logging.Configuration",
+    "NetWasm.Microsoft.Extensions.Logging.Debug",
     "NetWasm.Microsoft.Extensions.Options",
     "NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions"
   ]

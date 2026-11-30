@@ -1,6 +1,6 @@
 namespace Microsoft.Extensions.Configuration;
 
-public sealed class BinderOptions
+public class BinderOptions
 {
     public bool BindNonPublicProperties { get; set; }
 
