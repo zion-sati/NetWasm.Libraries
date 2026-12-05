@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "name": "SizeBaseline",
+      "project": "fixtures/SizeBaseline/SizeBaseline.csproj"
+    },
+    {
+      "name": "SizeUnused",
+      "project": "fixtures/SizeUnused/SizeUnused.csproj"
+    },
+    {
+      "name": "SizeRealm",
+      "project": "fixtures/SizeRealm/SizeRealm.csproj"
+    },
+    {
+      "name": "SizeAsync",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=None"
+      ]
+    },
+    {
+      "name": "SizeFetchText",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=FetchText"
+      ]
+    },
+    {
+      "name": "SizeFetchTextPost",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=FetchTextPost"
+      ]
+    },
+    {
+      "name": "SizeFetchJson",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=FetchJson"
+      ]
+    },
+    {
+      "name": "SizeFetchStj",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=FetchStj"
+      ]
+    },
+    {
+      "name": "SizeIndexedDb",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=IndexedDb"
+      ]
+    },
+    {
+      "name": "SizeIndexedDbJson",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=IndexedDbJson"
+      ]
+    },
+    {
+      "name": "SizeStorage",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=Storage"
+      ]
+    },
+    {
+      "name": "SizeClipboard",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=Clipboard"
+      ]
+    },
+    {
+      "name": "SizeFiles",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=Files"
+      ]
+    },
+    {
+      "name": "SizeEnvironment",
+      "project": "fixtures/SizeFamilies/SizeFamilies.csproj",
+      "publishArgs": [
+        "-p:SizeFamily=Environment"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "equal",
+      "a": "SizeBaseline",
+      "b": "SizeUnused",
+      "toleranceBytes": 64
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeBaseline",
+      "entry": "SizeRealm",
+      "maxBytes": 1536,
+      "note": "481 B on NetWasm 0.15.2 (budget 512 B). NetWasm 0.16 adds the failed-import JSException plumbing to any app with a [JSImport]: 1,321 B on NetWasm 0.16.0, which finalized the exception, and 1,016 B on NetWasm 0.16.1, which releases its error through a weak handle."
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeFetchText",
+      "maxBytes": 14336,
+      "note": "10.5 KB on NetWasm 0.15.2 and 6.9 KB on NetWasm 0.16.1 (budget 14 KB). NetWasm 0.16.0's UTF-8 decoder kept its exception fallback, which Encoding.UTF8 never runs (16.6 KB)."
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeFetchTextPost",
+      "entry": "SizeFetchJson",
+      "maxBytes": 6144
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeIndexedDb",
+      "maxBytes": 12288
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeIndexedDbJson",
+      "maxBytes": 25600
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeStorage",
+      "maxBytes": 2048
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeClipboard",
+      "maxBytes": 3584
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeFiles",
+      "maxBytes": 20480
+    },
+    {
+      "type": "maxDelta",
+      "base": "SizeAsync",
+      "entry": "SizeEnvironment",
+      "maxBytes": 5120
+    }
+  ]
+}

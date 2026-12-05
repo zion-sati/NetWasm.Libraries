@@ -50,3 +50,29 @@ jobs:
             PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s eng/tests -p 'test_*.py'
           fi
           bash eng/test.sh
+
+  # NetWasm.Browser in real browsers: the packed package in Chromium, Firefox and WebKit, a node host, an ordinary
+  # net10.0 project against its netstandard2.1 contract, and the size checks (eng/test-browser.sh).
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    name: browser
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+        with:
+          global-json-file: global.json
+
+      - name: Install Playwright and its browsers
+        shell: bash
+        working-directory: tests/end-to-end/netwasm-browser/runner
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: Browser tests
+        shell: bash
+        run: bash eng/test-browser.sh

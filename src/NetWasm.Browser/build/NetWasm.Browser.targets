@@ -1,0 +1,16 @@
+<Project>
+  <!-- Hands the package's JavaScript modules to the consuming app. NetWasm bundles only the modules that the app's
+       reachable [JSImport]s use, so a module costs nothing unless its API is called. A ProjectReference does not
+       import this file; reference it with <Import> in that case. -->
+  <ItemGroup>
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/core.mjs" Module="NetWasm.Browser.core" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/environment.mjs" Module="NetWasm.Browser.environment" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/fetch.mjs" Module="NetWasm.Browser.fetch" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/clipboard.mjs" Module="NetWasm.Browser.clipboard" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/storage.mjs" Module="NetWasm.Browser.storage" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/files.mjs" Module="NetWasm.Browser.files" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/json.mjs" Module="NetWasm.Browser.json" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/indexeddb.mjs" Module="NetWasm.Browser.indexeddb" />
+    <NetWasmJavaScriptModule Include="$(MSBuildThisFileDirectory)js/indexeddb-json.mjs" Module="NetWasm.Browser.indexeddb-json" />
+  </ItemGroup>
+</Project>

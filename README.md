@@ -9,6 +9,11 @@ applications reference only the packages they use, preserving NetWasm's
 closed-world, pay-for-what-you-use deployment model. A project that still
 targets the deprecated `netwasm0.1` uses the earlier packages built for it.
 
+The repository also contains `NetWasm.Browser`, NetWasm-authored browser APIs
+for NetWasm apps in idiomatic C# (fetch, files, clipboard, storage and
+environment signals), and `NetWasm.Browser.Testing`, fakes for unit tests. They
+port no upstream source; see [upstream provenance](UPSTREAM_PROVENANCE.md).
+
 The libraries that ship with .NET itself (LINQ, Async LINQ, Memory, Pipelines,
 Encodings.Web, HTTP and HTTP JSON, regular expressions, JSON, XML, Data.Common,
 DataContract serialization and Net.Requests) come with `NetWasm.Sdk` from 0.14
@@ -65,6 +70,8 @@ the ports, even when they bring Microsoft's package into the application.
 [![NuGet: NetWasm.Microsoft.Extensions.Diagnostics.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Diagnostics.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Diagnostics.Abstractions)
 [![NuGet: NetWasm.Microsoft.Extensions.Logging.Configuration](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Configuration-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Configuration)
 [![NuGet: NetWasm.Microsoft.Extensions.Logging.Debug](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Debug-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Debug)
+[![NuGet: NetWasm.Browser](https://img.shields.io/badge/NuGet-NetWasm.Browser-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Browser)
+[![NuGet: NetWasm.Browser.Testing](https://img.shields.io/badge/NuGet-NetWasm.Browser.Testing-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Browser.Testing)
 
 See [building and testing](docs/building-and-testing.md),
 [upstream provenance](UPSTREAM_PROVENANCE.md), and the

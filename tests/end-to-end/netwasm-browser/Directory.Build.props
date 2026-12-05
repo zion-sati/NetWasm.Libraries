@@ -1,0 +1,4 @@
+<Project>
+  <!-- Stops MSBuild from importing the repository and tests/ Directory.Build.props: these fixtures must build
+       exactly as a customer's app would. -->
+</Project>

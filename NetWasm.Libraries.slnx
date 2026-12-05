@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/NetWasm.Browser/NetWasm.Browser.csproj" />
+    <Project Path="src/NetWasm.Browser.Testing/NetWasm.Browser.Testing.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Configuration.Binder/NetWasm.Microsoft.Extensions.Configuration.Binder.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions/NetWasm.Microsoft.Extensions.Options.ConfigurationExtensions.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Caching.Memory/NetWasm.Microsoft.Extensions.Caching.Memory.csproj" />
@@ -17,11 +19,13 @@
     <Project Path="src/NetWasm.Microsoft.Extensions.Hosting/NetWasm.Microsoft.Extensions.Hosting.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/NetWasm.Browser.Json.Generator/NetWasm.Browser.Json.Generator.csproj" />
     <Project Path="tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj" />
     <Project Path="tools/NetWasm.Microsoft.Extensions.Configuration.Binder.Generator/NetWasm.Microsoft.Extensions.Configuration.Binder.Generator.csproj" />
     <Project Path="tools/NetWasm.Microsoft.Extensions.Logging.Generator/NetWasm.Microsoft.Extensions.Logging.Generator.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/NetWasm.Browser.Tests/NetWasm.Browser.Tests.csproj" />
     <Project Path="tests/NetWasm.Microsoft.Extensions.Configuration.Tests/NetWasm.Microsoft.Extensions.Configuration.Tests.csproj" />
     <Project Path="tests/NetWasm.Microsoft.Extensions.Caching.Memory.Tests/NetWasm.Microsoft.Extensions.Caching.Memory.Tests.csproj" />
     <Project Path="tests/NetWasm.Microsoft.Extensions.Http.Tests/NetWasm.Microsoft.Extensions.Http.Tests.csproj" />

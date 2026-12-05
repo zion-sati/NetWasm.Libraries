@@ -6,6 +6,8 @@
   "releaseTag": "v0.4.2",
   "sourceCommit": "4572c10a2904b468520f4347a11051dfc7438f5c",
   "packages": [
+    "NetWasm.Browser",
+    "NetWasm.Browser.Testing",
     "NetWasm.Microsoft.Extensions.DependencyInjection",
     "NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions",
     "NetWasm.Microsoft.Extensions.Caching.Memory",

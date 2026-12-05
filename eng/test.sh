@@ -97,6 +97,7 @@ NUGET_PACKAGES="${package_cache}" dotnet restore "${seed_project}" \
 export NUGET_PACKAGES="${package_cache}"
 
 tunit_test_projects=(
+  tests/NetWasm.Browser.Tests/NetWasm.Browser.Tests.csproj
   tests/NetWasm.Microsoft.Extensions.Configuration.Tests/NetWasm.Microsoft.Extensions.Configuration.Tests.csproj
   tests/NetWasm.Microsoft.Extensions.Caching.Memory.Tests/NetWasm.Microsoft.Extensions.Caching.Memory.Tests.csproj
   tests/NetWasm.Microsoft.Extensions.Http.Tests/NetWasm.Microsoft.Extensions.Http.Tests.csproj

@@ -87,11 +87,14 @@ public static partial class ConfigurationBinder
         Integer(value, path, static (text, styles) => UInt128.Parse(text, styles, CultureInfo.InvariantCulture));
 
     // CultureInfoConverter's with an invariant string: empty or "(Default)" is the invariant culture, otherwise the
-    // culture of that name, or the first whose name starts with it.
+    // culture of that name, or the first whose name starts with it. The converter first reads a culture's English
+    // display name as its name (its CultureInfoMapper). NetWasm: globalization is invariant-only, so of those display
+    // names only the invariant culture's names a culture that exists, and only it is read here; any other fails as its
+    // culture name does.
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static CultureInfo ParseCultureInfo(string value, string? path) => Convert(value, path, static text =>
     {
-        if (text.Length == 0 || text == "(Default)") return CultureInfo.InvariantCulture;
+        if (text.Length == 0 || text == "(Default)" || text == "Invariant Language (Invariant Country)") return CultureInfo.InvariantCulture;
         try
         {
             return new CultureInfo(text);
@@ -112,6 +115,21 @@ public static partial class ConfigurationBinder
     {
         ArgumentNullException.ThrowIfNull(converter);
         return Convert(value, path, text => (T)converter.ConvertFromInvariantString(text)!);
+    }
+
+    // Upstream's TryConvertValue for a type a [TypeConverter] names: a converter that cannot convert from a string
+    // converts nothing, and the section binds as an object.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static bool TryParseWithConverter<T>(TypeConverter converter, string value, string? path, out T result)
+    {
+        ArgumentNullException.ThrowIfNull(converter);
+        if (!converter.CanConvertFrom(typeof(string)))
+        {
+            result = default!;
+            return false;
+        }
+        result = Convert(value, path, text => (T)converter.ConvertFromInvariantString(text)!);
+        return true;
     }
 
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -212,6 +230,66 @@ public static partial class ConfigurationBinder
             $"ConfigurationBinder.GetValue<T> converts {typeof(T)} only once the NetWasm configuration binding generator registers it.");
     }
 
+    // GetValue(Type)'s conversion: what generated code registers for the types calls name with typeof (enums, types a
+    // [TypeConverter] names, and types no converter reads, which convert to null as upstream's do), then the types
+    // GetValue<T> converts, each test of the type a comparison.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public delegate bool ValueConverter(Type type, string value, string? path, out object? result);
+
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void RegisterValues(ValueConverter converter)
+    {
+        ArgumentNullException.ThrowIfNull(converter);
+        ValueConverters.All.Add(converter);
+    }
+
+    private static object? ConvertValue(Type type, string value, string? path)
+    {
+        if (type == typeof(string) || type == typeof(object)) return value;
+        foreach (ValueConverter converter in ValueConverters.All)
+        {
+            if (converter(type, value, path, out object? result)) return result;
+        }
+        bool empty;
+        if (Is<bool>(type, value, out empty)) return empty ? null : ParseBoolean(value, path);
+        if (Is<char>(type, value, out empty)) return empty ? null : ParseChar(value, path);
+        if (Is<sbyte>(type, value, out empty)) return empty ? null : ParseSByte(value, path);
+        if (Is<byte>(type, value, out empty)) return empty ? null : ParseByte(value, path);
+        if (Is<short>(type, value, out empty)) return empty ? null : ParseInt16(value, path);
+        if (Is<ushort>(type, value, out empty)) return empty ? null : ParseUInt16(value, path);
+        if (Is<int>(type, value, out empty)) return empty ? null : ParseInt32(value, path);
+        if (Is<uint>(type, value, out empty)) return empty ? null : ParseUInt32(value, path);
+        if (Is<long>(type, value, out empty)) return empty ? null : ParseInt64(value, path);
+        if (Is<ulong>(type, value, out empty)) return empty ? null : ParseUInt64(value, path);
+        if (Is<float>(type, value, out empty)) return empty ? null : ParseSingle(value, path);
+        if (Is<double>(type, value, out empty)) return empty ? null : ParseDouble(value, path);
+        if (Is<decimal>(type, value, out empty)) return empty ? null : ParseDecimal(value, path);
+        if (Is<DateTime>(type, value, out empty)) return empty ? null : ParseDateTime(value, path);
+        if (Is<DateTimeOffset>(type, value, out empty)) return empty ? null : ParseDateTimeOffset(value, path);
+        if (Is<DateOnly>(type, value, out empty)) return empty ? null : ParseDateOnly(value, path);
+        if (Is<TimeOnly>(type, value, out empty)) return empty ? null : ParseTimeOnly(value, path);
+        if (Is<TimeSpan>(type, value, out empty)) return empty ? null : ParseTimeSpan(value, path);
+        if (Is<Guid>(type, value, out empty)) return empty ? null : ParseGuid(value, path);
+        if (Is<Half>(type, value, out empty)) return empty ? null : ParseHalf(value, path);
+        if (Is<Int128>(type, value, out empty)) return empty ? null : ParseInt128(value, path);
+        if (Is<UInt128>(type, value, out empty)) return empty ? null : ParseUInt128(value, path);
+        if (type == typeof(CultureInfo)) return ParseCultureInfo(value, path);
+        if (type == typeof(Uri)) return ParseUri(value, path);
+        if (type == typeof(Version)) return ParseVersion(value, path);
+        if (type == typeof(byte[])) return ParseBase64(value, path);
+        throw new NotSupportedException(
+            $"ConfigurationBinder.GetValue(Type) converts {type} only where the NetWasm configuration binding generator sees the type: pass typeof({type}).");
+    }
+
+    // Whether the type is T or T?; a nullable's empty value is null, as upstream's binder reads it.
+    private static bool Is<T>(Type type, string value, out bool empty)
+        where T : struct
+    {
+        bool nullable = type == typeof(T?);
+        empty = nullable && value.Length == 0;
+        return nullable || type == typeof(T);
+    }
+
     private static T Integer<T>(string value, string? path, Func<string, NumberStyles, T> parse) => Convert(value, path, text =>
         Number(text, typeof(T).Name, trimmed =>
             trimmed.StartsWith('#') ? parse(trimmed[1..], NumberStyles.HexNumber)
@@ -244,6 +322,11 @@ public static partial class ConfigurationBinder
             throw new InvalidOperationException(
                 $"Failed to convert configuration value '{value}' at '{path}' to type '{typeof(T)}'.", exception);
         }
+    }
+
+    private static class ValueConverters
+    {
+        internal static readonly System.Collections.Generic.List<ValueConverter> All = new();
     }
 
     private static class ValueRegistry<T>

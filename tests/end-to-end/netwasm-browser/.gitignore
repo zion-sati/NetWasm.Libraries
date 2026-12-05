@@ -1,0 +1,6 @@
+bin/
+obj/
+node_modules/
+results/
+# Written by eng/test-browser.sh for each run: it points restore at the freshly built packages.
+NuGet.Config

@@ -1,0 +1,519 @@
+#nullable enable
+abstract NetWasm.Browser.BrowserFile.ContentType.get -> string!
+abstract NetWasm.Browser.BrowserFile.LastModified.get -> System.DateTimeOffset
+abstract NetWasm.Browser.BrowserFile.Name.get -> string!
+abstract NetWasm.Browser.BrowserFile.OpenReadStream() -> System.IO.Stream!
+abstract NetWasm.Browser.BrowserFile.ReadAllBytesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+abstract NetWasm.Browser.BrowserFile.Size.get -> long
+abstract NetWasm.Browser.FetchBody.OpenStreamCoreAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+abstract NetWasm.Browser.FetchBody.ReadBytesCoreAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<byte[]!>!
+abstract NetWasm.Browser.FetchBody.ReadStringCoreAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+abstract NetWasm.Browser.FetchContent.ToByteArray() -> byte[]!
+abstract NetWasm.Browser.FetchContent.ToText() -> string!
+NetWasm.Browser.BrowserEnvironment
+NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Abort = 1 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Constraint = 11 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Data = 10 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.DataClone = 19 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Encoding = 15 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.InvalidAccess = 20 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.InvalidState = 7 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Network = 9 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.None = 0 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.NotAllowed = 3 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.NotFound = 6 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.NotSupported = 8 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.QuotaExceeded = 5 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Range = 14 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.ReadOnly = 17 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Security = 4 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Syntax = 12 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Timeout = 2 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.TransactionInactive = 16 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Type = 13 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Unknown = 255 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserError.Version = 18 -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserException
+NetWasm.Browser.BrowserException.BrowserException() -> void
+NetWasm.Browser.BrowserException.BrowserException(NetWasm.Browser.BrowserError error, string! message) -> void
+NetWasm.Browser.BrowserException.BrowserException(string! message) -> void
+NetWasm.Browser.BrowserException.BrowserException(string! message, System.Exception! innerException) -> void
+NetWasm.Browser.BrowserException.Error.get -> NetWasm.Browser.BrowserError
+NetWasm.Browser.BrowserException.ErrorName.get -> string!
+NetWasm.Browser.BrowserFile
+NetWasm.Browser.BrowserFile.BrowserFile() -> void
+NetWasm.Browser.BrowserFile.Dispose() -> void
+NetWasm.Browser.BrowserFiles
+NetWasm.Browser.BrowserFileShare
+NetWasm.Browser.BrowserFileShare.Dispose() -> void
+NetWasm.Browser.BrowserFileShare.Token.get -> string!
+NetWasm.Browser.BrowserJson
+NetWasm.Browser.BrowserJsonContext
+NetWasm.Browser.BrowserJsonContext.BrowserJsonContext() -> void
+NetWasm.Browser.BrowserJsonNaming
+NetWasm.Browser.BrowserJsonNaming.AsIs = 0 -> NetWasm.Browser.BrowserJsonNaming
+NetWasm.Browser.BrowserJsonNaming.CamelCase = 1 -> NetWasm.Browser.BrowserJsonNaming
+NetWasm.Browser.BrowserJsonOptionsAttribute
+NetWasm.Browser.BrowserJsonOptionsAttribute.BrowserJsonOptionsAttribute() -> void
+NetWasm.Browser.BrowserJsonOptionsAttribute.PropertyNaming.get -> NetWasm.Browser.BrowserJsonNaming
+NetWasm.Browser.BrowserJsonOptionsAttribute.PropertyNaming.set -> void
+NetWasm.Browser.BrowserJsonReader
+NetWasm.Browser.BrowserJsonReader.ReadArray() -> int
+NetWasm.Browser.BrowserJsonReader.ReadObject() -> int
+NetWasm.Browser.BrowserJsonReader.TryReadBoolean(out bool value) -> bool
+NetWasm.Browser.BrowserJsonReader.TryReadNullableBoolean(out bool? value) -> bool
+NetWasm.Browser.BrowserJsonReader.TryReadNullableNumber(out double? value) -> bool
+NetWasm.Browser.BrowserJsonReader.TryReadNumber(out double value) -> bool
+NetWasm.Browser.BrowserJsonReader.TryReadString(out string? value) -> bool
+NetWasm.Browser.BrowserJsonSerializableAttribute
+NetWasm.Browser.BrowserJsonSerializableAttribute.BrowserJsonSerializableAttribute(System.Type! type) -> void
+NetWasm.Browser.BrowserJsonSerializableAttribute.Type.get -> System.Type!
+NetWasm.Browser.BrowserJsonSerializableAttribute.TypeInfoPropertyName.get -> string?
+NetWasm.Browser.BrowserJsonSerializableAttribute.TypeInfoPropertyName.set -> void
+NetWasm.Browser.BrowserJsonTypeInfo<T>
+NetWasm.Browser.BrowserJsonTypeInfo<T>.BrowserJsonTypeInfo(string! schema, System.Func<NetWasm.Browser.BrowserJsonReader!, T>! read, System.Action<NetWasm.Browser.BrowserJsonWriter!, T>! write) -> void
+NetWasm.Browser.BrowserJsonTypeInfo<T>.Schema.get -> string!
+NetWasm.Browser.BrowserJsonWriter
+NetWasm.Browser.BrowserJsonWriter.WriteArray(int length) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteBoolean(bool value) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteNullableBoolean(bool? value) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteNullableNumber(double? value) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteNumber(double value) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteObject(bool present) -> void
+NetWasm.Browser.BrowserJsonWriter.WriteString(string? value) -> void
+NetWasm.Browser.Clipboard
+NetWasm.Browser.ColorScheme
+NetWasm.Browser.ColorScheme.Dark = 1 -> NetWasm.Browser.ColorScheme
+NetWasm.Browser.ColorScheme.Light = 0 -> NetWasm.Browser.ColorScheme
+NetWasm.Browser.Fetch
+NetWasm.Browser.FetchBody
+NetWasm.Browser.FetchBody.Dispose() -> void
+NetWasm.Browser.FetchBody.FetchBody() -> void
+NetWasm.Browser.FetchBody.IsRead.get -> bool
+NetWasm.Browser.FetchBody.ReadAsByteArrayAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+NetWasm.Browser.FetchBody.ReadAsStreamAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+NetWasm.Browser.FetchBody.ReadAsStringAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.Default = 0 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.ForceCache = 4 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.NoCache = 3 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.NoStore = 1 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.OnlyIfCached = 5 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchCache.Reload = 2 -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchClientExtensions
+NetWasm.Browser.FetchContent
+NetWasm.Browser.FetchContent.ContentType.get -> string!
+NetWasm.Browser.FetchCredentials
+NetWasm.Browser.FetchCredentials.Include = 2 -> NetWasm.Browser.FetchCredentials
+NetWasm.Browser.FetchCredentials.Omit = 1 -> NetWasm.Browser.FetchCredentials
+NetWasm.Browser.FetchCredentials.SameOrigin = 0 -> NetWasm.Browser.FetchCredentials
+NetWasm.Browser.FetchException
+NetWasm.Browser.FetchException.FetchException() -> void
+NetWasm.Browser.FetchException.FetchException(string! message) -> void
+NetWasm.Browser.FetchException.FetchException(string! message, System.Exception! innerException) -> void
+NetWasm.Browser.FetchException.FetchException(System.Net.HttpStatusCode statusCode, string! message) -> void
+NetWasm.Browser.FetchException.StatusCode.get -> System.Net.HttpStatusCode?
+NetWasm.Browser.FetchHeaders
+NetWasm.Browser.FetchHeaders.Add(string! name, string! value) -> void
+NetWasm.Browser.FetchHeaders.Contains(string! name) -> bool
+NetWasm.Browser.FetchHeaders.Count.get -> int
+NetWasm.Browser.FetchHeaders.FetchHeaders() -> void
+NetWasm.Browser.FetchHeaders.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, string!>>!
+NetWasm.Browser.FetchHeaders.GetValues(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.FetchHeaders.Remove(string! name) -> bool
+NetWasm.Browser.FetchHeaders.Set(string! name, string! value) -> void
+NetWasm.Browser.FetchHeaders.this[string! name].get -> string?
+NetWasm.Browser.FetchHeaders.this[string! name].set -> void
+NetWasm.Browser.FetchHeaders.TryGetValue(string! name, out string! value) -> bool
+NetWasm.Browser.FetchMode
+NetWasm.Browser.FetchMode.Cors = 0 -> NetWasm.Browser.FetchMode
+NetWasm.Browser.FetchMode.NoCors = 2 -> NetWasm.Browser.FetchMode
+NetWasm.Browser.FetchMode.SameOrigin = 1 -> NetWasm.Browser.FetchMode
+NetWasm.Browser.FetchRedirect
+NetWasm.Browser.FetchRedirect.Error = 1 -> NetWasm.Browser.FetchRedirect
+NetWasm.Browser.FetchRedirect.Follow = 0 -> NetWasm.Browser.FetchRedirect
+NetWasm.Browser.FetchRedirect.Manual = 2 -> NetWasm.Browser.FetchRedirect
+NetWasm.Browser.FetchRequest
+NetWasm.Browser.FetchRequest.Cache.get -> NetWasm.Browser.FetchCache
+NetWasm.Browser.FetchRequest.Cache.set -> void
+NetWasm.Browser.FetchRequest.Content.get -> NetWasm.Browser.FetchContent?
+NetWasm.Browser.FetchRequest.Content.set -> void
+NetWasm.Browser.FetchRequest.Credentials.get -> NetWasm.Browser.FetchCredentials
+NetWasm.Browser.FetchRequest.Credentials.set -> void
+NetWasm.Browser.FetchRequest.FetchRequest(string! method, string! url) -> void
+NetWasm.Browser.FetchRequest.Headers.get -> NetWasm.Browser.FetchHeaders!
+NetWasm.Browser.FetchRequest.KeepAlive.get -> bool
+NetWasm.Browser.FetchRequest.KeepAlive.set -> void
+NetWasm.Browser.FetchRequest.Method.get -> string!
+NetWasm.Browser.FetchRequest.Mode.get -> NetWasm.Browser.FetchMode
+NetWasm.Browser.FetchRequest.Mode.set -> void
+NetWasm.Browser.FetchRequest.Redirect.get -> NetWasm.Browser.FetchRedirect
+NetWasm.Browser.FetchRequest.Redirect.set -> void
+NetWasm.Browser.FetchRequest.ReferrerPolicy.get -> string?
+NetWasm.Browser.FetchRequest.ReferrerPolicy.set -> void
+NetWasm.Browser.FetchRequest.Url.get -> string!
+NetWasm.Browser.FetchResponse
+NetWasm.Browser.FetchResponse.Dispose() -> void
+NetWasm.Browser.FetchResponse.EnsureSuccessStatusCode() -> NetWasm.Browser.FetchResponse!
+NetWasm.Browser.FetchResponse.FetchResponse(System.Net.HttpStatusCode statusCode, NetWasm.Browser.FetchBody? body = null, NetWasm.Browser.FetchHeaders? headers = null, string? url = null, bool redirected = false, string? statusText = null) -> void
+NetWasm.Browser.FetchResponse.Headers.get -> NetWasm.Browser.FetchHeaders!
+NetWasm.Browser.FetchResponse.IsSuccessStatusCode.get -> bool
+NetWasm.Browser.FetchResponse.ReadAsByteArrayAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+NetWasm.Browser.FetchResponse.ReadAsStreamAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+NetWasm.Browser.FetchResponse.ReadAsStringAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+NetWasm.Browser.FetchResponse.ReadFromJsonAsync<T>(NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+NetWasm.Browser.FetchResponse.ReadFromJsonAsync<T>(System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+NetWasm.Browser.FetchResponse.Redirected.get -> bool
+NetWasm.Browser.FetchResponse.StatusCode.get -> System.Net.HttpStatusCode
+NetWasm.Browser.FetchResponse.StatusText.get -> string!
+NetWasm.Browser.FetchResponse.Url.get -> string!
+NetWasm.Browser.FilePicker
+NetWasm.Browser.FilePickOptions
+NetWasm.Browser.FilePickOptions.Accept.get -> System.Collections.Generic.IList<string!>!
+NetWasm.Browser.FilePickOptions.FilePickOptions() -> void
+NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.FileSaveMethod.Download = 2 -> NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.FileSaveMethod.None = 0 -> NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.FileSaveMethod.Picker = 1 -> NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.FileSaveOptions
+NetWasm.Browser.FileSaveOptions.ContentType.get -> string!
+NetWasm.Browser.FileSaveOptions.ContentType.set -> void
+NetWasm.Browser.FileSaveOptions.FileSaveOptions() -> void
+NetWasm.Browser.FileSaveOptions.UsePicker.get -> bool
+NetWasm.Browser.FileSaveOptions.UsePicker.set -> void
+NetWasm.Browser.FileSaver
+NetWasm.Browser.IBrowserEnvironment
+NetWasm.Browser.IBrowserEnvironment.ColorScheme.get -> NetWasm.Browser.ColorScheme
+NetWasm.Browser.IBrowserEnvironment.ColorSchemeChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.DevicePixelRatio.get -> double
+NetWasm.Browser.IBrowserEnvironment.DevicePixelRatioChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.IsOnline.get -> bool
+NetWasm.Browser.IBrowserEnvironment.IsVisible.get -> bool
+NetWasm.Browser.IBrowserEnvironment.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.IBrowserEnvironment.LanguagesChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.OnlineChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.PrefersReducedMotion.get -> bool
+NetWasm.Browser.IBrowserEnvironment.PrefersReducedMotionChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.Realm.get -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.IBrowserEnvironment.VisibilityChanged -> System.EventHandler?
+NetWasm.Browser.IBrowserEnvironment.WatchMediaQuery(string! query) -> NetWasm.Browser.IMediaQuery!
+NetWasm.Browser.IClipboard
+NetWasm.Browser.IClipboard.GetHtmlAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+NetWasm.Browser.IClipboard.GetImageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
+NetWasm.Browser.IClipboard.GetTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+NetWasm.Browser.IClipboard.IsSupported.get -> bool
+NetWasm.Browser.IClipboard.SetHtmlAsync(string! html, string? plainText = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IClipboard.SetImageAsync(byte[]! png, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IClipboard.SetTextAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IFetchClient
+NetWasm.Browser.IFetchClient.SendAsync(NetWasm.Browser.FetchRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+NetWasm.Browser.IFilePicker
+NetWasm.Browser.IFilePicker.IsSupported.get -> bool
+NetWasm.Browser.IFilePicker.PickAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.BrowserFile?>!
+NetWasm.Browser.IFilePicker.PickMultipleAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<NetWasm.Browser.BrowserFile!>!>!
+NetWasm.Browser.IFileSaver
+NetWasm.Browser.IFileSaver.IsSupported.get -> bool
+NetWasm.Browser.IFileSaver.OpenWriteAsync(string! suggestedName, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream?>!
+NetWasm.Browser.IFileSaver.SaveAsync(string! suggestedName, byte[]! content, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FileSaveMethod>!
+NetWasm.Browser.IIndexedDb
+NetWasm.Browser.IIndexedDb.DeleteDatabaseAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDb.GetDatabaseNamesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+NetWasm.Browser.IIndexedDb.IsSupported.get -> bool
+NetWasm.Browser.IIndexedDb.OpenAsync(string! name, int version, System.Func<NetWasm.Browser.IIndexedDbUpgrade!, System.Threading.Tasks.Task!>? upgrade = null, NetWasm.Browser.IndexedDbOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.IIndexedDbDatabase!>!
+NetWasm.Browser.IIndexedDbDatabase
+NetWasm.Browser.IIndexedDbDatabase.BeginTransaction(string! store, NetWasm.Browser.IndexedDbMode mode = NetWasm.Browser.IndexedDbMode.ReadOnly, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> NetWasm.Browser.IIndexedDbTransaction!
+NetWasm.Browser.IIndexedDbDatabase.BeginTransaction(System.Collections.Generic.IEnumerable<string!>! stores, NetWasm.Browser.IndexedDbMode mode = NetWasm.Browser.IndexedDbMode.ReadOnly, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> NetWasm.Browser.IIndexedDbTransaction!
+NetWasm.Browser.IIndexedDbDatabase.IsClosed.get -> bool
+NetWasm.Browser.IIndexedDbDatabase.Name.get -> string!
+NetWasm.Browser.IIndexedDbDatabase.StoreNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.IIndexedDbDatabase.Version.get -> int
+NetWasm.Browser.IIndexedDbReader<T>
+NetWasm.Browser.IIndexedDbReader<T>.CountAsync(NetWasm.Browser.IndexedDbKeyRange? range = null) -> System.Threading.Tasks.Task<int>!
+NetWasm.Browser.IIndexedDbReader<T>.GetAllAsync(NetWasm.Browser.IndexedDbKeyRange? range = null, int? limit = null) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>!>!
+NetWasm.Browser.IIndexedDbReader<T>.GetAllKeysAsync(NetWasm.Browser.IndexedDbKeyRange? range = null, int? limit = null) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<NetWasm.Browser.IndexedDbKey>!>!
+NetWasm.Browser.IIndexedDbReader<T>.GetAsync(NetWasm.Browser.IndexedDbKey key) -> System.Threading.Tasks.Task<T?>!
+NetWasm.Browser.IIndexedDbReader<T>.Name.get -> string!
+NetWasm.Browser.IIndexedDbReader<T>.ReadAsync(NetWasm.Browser.IndexedDbKeyRange? range = null, NetWasm.Browser.IndexedDbOrder order = NetWasm.Browser.IndexedDbOrder.Ascending, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<NetWasm.Browser.IndexedDbEntry<T>>!
+NetWasm.Browser.IIndexedDbStore
+NetWasm.Browser.IIndexedDbStore.AddAsync(string! value) -> System.Threading.Tasks.Task<NetWasm.Browser.IndexedDbKey>!
+NetWasm.Browser.IIndexedDbStore.AddAsync(System.ReadOnlyMemory<byte> value) -> System.Threading.Tasks.Task<NetWasm.Browser.IndexedDbKey>!
+NetWasm.Browser.IIndexedDbStore.ClearAsync() -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore.CountAsync(NetWasm.Browser.IndexedDbKeyRange? range = null) -> System.Threading.Tasks.Task<int>!
+NetWasm.Browser.IIndexedDbStore.DeleteAsync(NetWasm.Browser.IndexedDbKey key) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore.DeleteAsync(NetWasm.Browser.IndexedDbKeyRange! range) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore.GetAllKeysAsync(NetWasm.Browser.IndexedDbKeyRange? range = null, int? limit = null) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<NetWasm.Browser.IndexedDbKey>!>!
+NetWasm.Browser.IIndexedDbStore.GetBytesAsync(NetWasm.Browser.IndexedDbKey key) -> System.Threading.Tasks.Task<byte[]?>!
+NetWasm.Browser.IIndexedDbStore.GetStringAsync(NetWasm.Browser.IndexedDbKey key) -> System.Threading.Tasks.Task<string?>!
+NetWasm.Browser.IIndexedDbStore.Name.get -> string!
+NetWasm.Browser.IIndexedDbStore.PutAsync(NetWasm.Browser.IndexedDbKey key, string! value) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore.PutAsync(NetWasm.Browser.IndexedDbKey key, System.ReadOnlyMemory<byte> value) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore<T>
+NetWasm.Browser.IIndexedDbStore<T>.AddAsync(NetWasm.Browser.IndexedDbKey key, T value) -> System.Threading.Tasks.Task<NetWasm.Browser.IndexedDbKey>!
+NetWasm.Browser.IIndexedDbStore<T>.AddAsync(T value) -> System.Threading.Tasks.Task<NetWasm.Browser.IndexedDbKey>!
+NetWasm.Browser.IIndexedDbStore<T>.ClearAsync() -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore<T>.DeleteAsync(NetWasm.Browser.IndexedDbKey key) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore<T>.DeleteAsync(NetWasm.Browser.IndexedDbKeyRange! range) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore<T>.Index(string! name) -> NetWasm.Browser.IIndexedDbReader<T>!
+NetWasm.Browser.IIndexedDbStore<T>.PutAsync(NetWasm.Browser.IndexedDbKey key, T value) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStore<T>.PutAsync(T value) -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbStoreSchema
+NetWasm.Browser.IIndexedDbStoreSchema.AutoIncrement.get -> bool
+NetWasm.Browser.IIndexedDbStoreSchema.CreateIndex(string! name, string! keyPath, bool unique = false, bool multiEntry = false) -> void
+NetWasm.Browser.IIndexedDbStoreSchema.DeleteIndex(string! name) -> void
+NetWasm.Browser.IIndexedDbStoreSchema.IndexNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.IIndexedDbStoreSchema.KeyPath.get -> string?
+NetWasm.Browser.IIndexedDbStoreSchema.Name.get -> string!
+NetWasm.Browser.IIndexedDbTransaction
+NetWasm.Browser.IIndexedDbTransaction.CommitAsync() -> System.Threading.Tasks.Task!
+NetWasm.Browser.IIndexedDbTransaction.Mode.get -> NetWasm.Browser.IndexedDbMode
+NetWasm.Browser.IIndexedDbTransaction.Store(string! name) -> NetWasm.Browser.IIndexedDbStore!
+NetWasm.Browser.IIndexedDbTransaction.Store<T>(string! name, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.IIndexedDbStore<T>!
+NetWasm.Browser.IIndexedDbTransaction.Store<T>(string! name, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.IIndexedDbStore<T>!
+NetWasm.Browser.IIndexedDbUpgrade
+NetWasm.Browser.IIndexedDbUpgrade.CreateStore(string! name, string? keyPath = null, bool autoIncrement = false) -> NetWasm.Browser.IIndexedDbStoreSchema!
+NetWasm.Browser.IIndexedDbUpgrade.DeleteStore(string! name) -> void
+NetWasm.Browser.IIndexedDbUpgrade.NewVersion.get -> int
+NetWasm.Browser.IIndexedDbUpgrade.OldVersion.get -> int
+NetWasm.Browser.IIndexedDbUpgrade.Schema(string! name) -> NetWasm.Browser.IIndexedDbStoreSchema!
+NetWasm.Browser.IIndexedDbUpgrade.Store(string! name) -> NetWasm.Browser.IIndexedDbStore!
+NetWasm.Browser.IIndexedDbUpgrade.Store<T>(string! name, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.IIndexedDbStore<T>!
+NetWasm.Browser.IIndexedDbUpgrade.Store<T>(string! name, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.IIndexedDbStore<T>!
+NetWasm.Browser.IIndexedDbUpgrade.StoreNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.IKeyValueStorage
+NetWasm.Browser.IKeyValueStorage.Clear() -> void
+NetWasm.Browser.IKeyValueStorage.ContainsKey(string! key) -> bool
+NetWasm.Browser.IKeyValueStorage.Count.get -> int
+NetWasm.Browser.IKeyValueStorage.GetItem(string! key) -> string?
+NetWasm.Browser.IKeyValueStorage.IsAvailable.get -> bool
+NetWasm.Browser.IKeyValueStorage.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.IKeyValueStorage.RemoveItem(string! key) -> bool
+NetWasm.Browser.IKeyValueStorage.SetItem(string! key, string! value) -> void
+NetWasm.Browser.IMediaQuery
+NetWasm.Browser.IMediaQuery.Changed -> System.EventHandler?
+NetWasm.Browser.IMediaQuery.Matches.get -> bool
+NetWasm.Browser.IMediaQuery.Query.get -> string!
+NetWasm.Browser.IndexedDb
+NetWasm.Browser.IndexedDbEntry<T>
+NetWasm.Browser.IndexedDbEntry<T>.IndexedDbEntry() -> void
+NetWasm.Browser.IndexedDbEntry<T>.IndexedDbEntry(NetWasm.Browser.IndexedDbKey key, NetWasm.Browser.IndexedDbKey primaryKey, T value) -> void
+NetWasm.Browser.IndexedDbEntry<T>.Key.get -> NetWasm.Browser.IndexedDbKey
+NetWasm.Browser.IndexedDbEntry<T>.PrimaryKey.get -> NetWasm.Browser.IndexedDbKey
+NetWasm.Browser.IndexedDbEntry<T>.Value.get -> T
+NetWasm.Browser.IndexedDbKey
+NetWasm.Browser.IndexedDbKey.AsArray() -> System.Collections.Generic.IReadOnlyList<NetWasm.Browser.IndexedDbKey>!
+NetWasm.Browser.IndexedDbKey.AsBinary() -> byte[]!
+NetWasm.Browser.IndexedDbKey.AsDate() -> System.DateTimeOffset
+NetWasm.Browser.IndexedDbKey.AsNumber() -> double
+NetWasm.Browser.IndexedDbKey.AsString() -> string!
+NetWasm.Browser.IndexedDbKey.CompareTo(NetWasm.Browser.IndexedDbKey other) -> int
+NetWasm.Browser.IndexedDbKey.Equals(NetWasm.Browser.IndexedDbKey other) -> bool
+NetWasm.Browser.IndexedDbKey.IndexedDbKey() -> void
+NetWasm.Browser.IndexedDbKey.Kind.get -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.Array = 5 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.Binary = 4 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.Date = 2 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.None = 0 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.Number = 1 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyKind.String = 3 -> NetWasm.Browser.IndexedDbKeyKind
+NetWasm.Browser.IndexedDbKeyRange
+NetWasm.Browser.IndexedDbKeyRange.ExcludeLower.get -> bool
+NetWasm.Browser.IndexedDbKeyRange.ExcludeUpper.get -> bool
+NetWasm.Browser.IndexedDbKeyRange.Includes(NetWasm.Browser.IndexedDbKey key) -> bool
+NetWasm.Browser.IndexedDbKeyRange.Lower.get -> NetWasm.Browser.IndexedDbKey?
+NetWasm.Browser.IndexedDbKeyRange.Upper.get -> NetWasm.Browser.IndexedDbKey?
+NetWasm.Browser.IndexedDbMode
+NetWasm.Browser.IndexedDbMode.ReadOnly = 0 -> NetWasm.Browser.IndexedDbMode
+NetWasm.Browser.IndexedDbMode.ReadWrite = 1 -> NetWasm.Browser.IndexedDbMode
+NetWasm.Browser.IndexedDbOpenOptions
+NetWasm.Browser.IndexedDbOpenOptions.IndexedDbOpenOptions() -> void
+NetWasm.Browser.IndexedDbOpenOptions.OnBlocked.get -> System.Action?
+NetWasm.Browser.IndexedDbOpenOptions.OnBlocked.set -> void
+NetWasm.Browser.IndexedDbOpenOptions.OnVersionChange.get -> System.Action<NetWasm.Browser.IIndexedDbDatabase!>?
+NetWasm.Browser.IndexedDbOpenOptions.OnVersionChange.set -> void
+NetWasm.Browser.IndexedDbOrder
+NetWasm.Browser.IndexedDbOrder.Ascending = 0 -> NetWasm.Browser.IndexedDbOrder
+NetWasm.Browser.IndexedDbOrder.AscendingDistinct = 2 -> NetWasm.Browser.IndexedDbOrder
+NetWasm.Browser.IndexedDbOrder.Descending = 1 -> NetWasm.Browser.IndexedDbOrder
+NetWasm.Browser.IndexedDbOrder.DescendingDistinct = 3 -> NetWasm.Browser.IndexedDbOrder
+NetWasm.Browser.Interop.BrowserAbortSignal
+NetWasm.Browser.Interop.BrowserAbortSignal.Dispose() -> void
+NetWasm.Browser.Interop.BrowserAbortSignal.Id.get -> int
+NetWasm.Browser.Interop.BrowserHandle
+NetWasm.Browser.Interop.BrowserHandle.BrowserHandle(int id) -> void
+NetWasm.Browser.Interop.BrowserHandle.Dispose() -> void
+NetWasm.Browser.Interop.BrowserHandle.Id.get -> int
+NetWasm.Browser.Interop.BrowserHandle.IsDisposed.get -> bool
+NetWasm.Browser.Interop.BrowserHandle.ThrowIfDisposed() -> void
+NetWasm.Browser.Interop.BrowserResult
+NetWasm.Browser.IStorageManager
+NetWasm.Browser.IStorageManager.EstimateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.StorageEstimate>!
+NetWasm.Browser.IStorageManager.IsPersistedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+NetWasm.Browser.IStorageManager.IsSupported.get -> bool
+NetWasm.Browser.IStorageManager.PersistAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.JavaScriptRealm.Node = 3 -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.JavaScriptRealm.Unknown = 0 -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.JavaScriptRealm.Window = 1 -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.JavaScriptRealm.Worker = 2 -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.KeyValueStorageExtensions
+NetWasm.Browser.LocalStorage
+NetWasm.Browser.SessionStorage
+NetWasm.Browser.StorageEstimate
+NetWasm.Browser.StorageEstimate.Quota.get -> long
+NetWasm.Browser.StorageEstimate.StorageEstimate() -> void
+NetWasm.Browser.StorageEstimate.StorageEstimate(long usage, long quota) -> void
+NetWasm.Browser.StorageEstimate.Usage.get -> long
+NetWasm.Browser.StorageManager
+override NetWasm.Browser.IndexedDbKey.Equals(object? obj) -> bool
+override NetWasm.Browser.IndexedDbKey.GetHashCode() -> int
+override NetWasm.Browser.IndexedDbKey.ToString() -> string!
+static NetWasm.Browser.BrowserEnvironment.ColorScheme.get -> NetWasm.Browser.ColorScheme
+static NetWasm.Browser.BrowserEnvironment.ColorSchemeChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.Default.get -> NetWasm.Browser.IBrowserEnvironment!
+static NetWasm.Browser.BrowserEnvironment.DevicePixelRatio.get -> double
+static NetWasm.Browser.BrowserEnvironment.DevicePixelRatioChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.IsOnline.get -> bool
+static NetWasm.Browser.BrowserEnvironment.IsVisible.get -> bool
+static NetWasm.Browser.BrowserEnvironment.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static NetWasm.Browser.BrowserEnvironment.LanguagesChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.OnlineChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.PrefersReducedMotion.get -> bool
+static NetWasm.Browser.BrowserEnvironment.PrefersReducedMotionChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.Realm.get -> NetWasm.Browser.JavaScriptRealm
+static NetWasm.Browser.BrowserEnvironment.VisibilityChanged -> System.EventHandler?
+static NetWasm.Browser.BrowserEnvironment.WatchMediaQuery(string! query) -> NetWasm.Browser.IMediaQuery!
+static NetWasm.Browser.BrowserFile.FromBytes(string! name, byte[]! content, string! contentType = "application/octet-stream", System.DateTimeOffset? lastModified = null) -> NetWasm.Browser.BrowserFile!
+static NetWasm.Browser.BrowserFiles.FromDataTransfer(System.Runtime.InteropServices.JavaScript.JSObject! dataTransfer) -> System.Collections.Generic.IReadOnlyList<NetWasm.Browser.BrowserFile!>!
+static NetWasm.Browser.BrowserFiles.FromJSObject(System.Runtime.InteropServices.JavaScript.JSObject! file) -> NetWasm.Browser.BrowserFile!
+static NetWasm.Browser.BrowserFiles.ReceiveAsync(string! token, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.BrowserFile!>!
+static NetWasm.Browser.BrowserFiles.Share(NetWasm.Browser.BrowserFile! file) -> NetWasm.Browser.BrowserFileShare!
+static NetWasm.Browser.BrowserFiles.ToJSObject(NetWasm.Browser.BrowserFile! file) -> System.Runtime.InteropServices.JavaScript.JSObject!
+static NetWasm.Browser.BrowserJson.Parse<T>(string! json, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> T
+static NetWasm.Browser.BrowserJson.Stringify<T>(T value, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> string!
+static NetWasm.Browser.Clipboard.Default.get -> NetWasm.Browser.IClipboard!
+static NetWasm.Browser.Clipboard.GetHtmlAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+static NetWasm.Browser.Clipboard.GetImageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
+static NetWasm.Browser.Clipboard.GetTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static NetWasm.Browser.Clipboard.IsSupported.get -> bool
+static NetWasm.Browser.Clipboard.SetHtmlAsync(string! html, string? plainText = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static NetWasm.Browser.Clipboard.SetImageAsync(byte[]! png, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static NetWasm.Browser.Clipboard.SetTextAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static NetWasm.Browser.Fetch.Default.get -> NetWasm.Browser.IFetchClient!
+static NetWasm.Browser.Fetch.DeleteAsync(string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.GetAsync(string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.GetByteArrayAsync(string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+static NetWasm.Browser.Fetch.GetFromJsonAsync<T>(string! url, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+static NetWasm.Browser.Fetch.GetFromJsonAsync<T>(string! url, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+static NetWasm.Browser.Fetch.GetStringAsync(string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static NetWasm.Browser.Fetch.PostAsJsonAsync<T>(string! url, T value, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.PostAsJsonAsync<T>(string! url, T value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.PostAsync(string! url, NetWasm.Browser.FetchContent? content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.PutAsync(string! url, NetWasm.Browser.FetchContent? content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.Fetch.SendAsync(NetWasm.Browser.FetchRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchBody.FromBytes(byte[]! bytes) -> NetWasm.Browser.FetchBody!
+static NetWasm.Browser.FetchBody.FromText(string! text) -> NetWasm.Browser.FetchBody!
+static NetWasm.Browser.FetchClientExtensions.DeleteAsync(this NetWasm.Browser.IFetchClient! client, string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchClientExtensions.GetAsync(this NetWasm.Browser.IFetchClient! client, string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchClientExtensions.GetByteArrayAsync(this NetWasm.Browser.IFetchClient! client, string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+static NetWasm.Browser.FetchClientExtensions.GetFromJsonAsync<T>(this NetWasm.Browser.IFetchClient! client, string! url, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+static NetWasm.Browser.FetchClientExtensions.GetFromJsonAsync<T>(this NetWasm.Browser.IFetchClient! client, string! url, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T?>!
+static NetWasm.Browser.FetchClientExtensions.GetStringAsync(this NetWasm.Browser.IFetchClient! client, string! url, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static NetWasm.Browser.FetchClientExtensions.PostAsJsonAsync<T>(this NetWasm.Browser.IFetchClient! client, string! url, T value, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchClientExtensions.PostAsJsonAsync<T>(this NetWasm.Browser.IFetchClient! client, string! url, T value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchClientExtensions.PostAsync(this NetWasm.Browser.IFetchClient! client, string! url, NetWasm.Browser.FetchContent? content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchClientExtensions.PutAsync(this NetWasm.Browser.IFetchClient! client, string! url, NetWasm.Browser.FetchContent? content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+static NetWasm.Browser.FetchContent.Bytes(byte[]! bytes, string! contentType = "application/octet-stream") -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Bytes(System.ReadOnlySpan<byte> bytes, string! contentType = "application/octet-stream") -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Form(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! fields) -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Json(string! json) -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Json<T>(T value, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Json<T>(T value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchContent.Text(string! text, string! contentType = "text/plain;charset=UTF-8") -> NetWasm.Browser.FetchContent!
+static NetWasm.Browser.FetchRequest.Delete(string! url) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FetchRequest.Get(string! url) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FetchRequest.Head(string! url) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FetchRequest.Patch(string! url, NetWasm.Browser.FetchContent? content) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FetchRequest.Post(string! url, NetWasm.Browser.FetchContent? content) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FetchRequest.Put(string! url, NetWasm.Browser.FetchContent? content) -> NetWasm.Browser.FetchRequest!
+static NetWasm.Browser.FilePicker.Default.get -> NetWasm.Browser.IFilePicker!
+static NetWasm.Browser.FilePicker.IsSupported.get -> bool
+static NetWasm.Browser.FilePicker.PickAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.BrowserFile?>!
+static NetWasm.Browser.FilePicker.PickMultipleAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<NetWasm.Browser.BrowserFile!>!>!
+static NetWasm.Browser.FileSaver.Default.get -> NetWasm.Browser.IFileSaver!
+static NetWasm.Browser.FileSaver.IsSupported.get -> bool
+static NetWasm.Browser.FileSaver.OpenWriteAsync(string! suggestedName, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream?>!
+static NetWasm.Browser.FileSaver.SaveAsync(string! suggestedName, byte[]! content, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FileSaveMethod>!
+static NetWasm.Browser.IndexedDb.Default.get -> NetWasm.Browser.IIndexedDb!
+static NetWasm.Browser.IndexedDb.DeleteDatabaseAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static NetWasm.Browser.IndexedDb.GetDatabaseNamesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+static NetWasm.Browser.IndexedDb.IsSupported.get -> bool
+static NetWasm.Browser.IndexedDb.OpenAsync(string! name, int version, System.Func<NetWasm.Browser.IIndexedDbUpgrade!, System.Threading.Tasks.Task!>? upgrade = null, NetWasm.Browser.IndexedDbOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.IIndexedDbDatabase!>!
+static NetWasm.Browser.IndexedDbKey.Array(params NetWasm.Browser.IndexedDbKey[]! items) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.explicit operator NetWasm.Browser.IndexedDbKey(long value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.FromBinary(System.ReadOnlySpan<byte> value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.FromDate(System.DateTime value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.FromDate(System.DateTimeOffset value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.FromNumber(double value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.FromString(string! value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(byte[]! value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(double value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(int value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(string! value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(System.DateTime value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.implicit operator NetWasm.Browser.IndexedDbKey(System.DateTimeOffset value) -> NetWasm.Browser.IndexedDbKey
+static NetWasm.Browser.IndexedDbKey.operator !=(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKey.operator <(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKey.operator <=(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKey.operator ==(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKey.operator >(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKey.operator >=(NetWasm.Browser.IndexedDbKey left, NetWasm.Browser.IndexedDbKey right) -> bool
+static NetWasm.Browser.IndexedDbKeyRange.Between(NetWasm.Browser.IndexedDbKey lower, NetWasm.Browser.IndexedDbKey upper, bool excludeLower = false, bool excludeUpper = false) -> NetWasm.Browser.IndexedDbKeyRange!
+static NetWasm.Browser.IndexedDbKeyRange.Exactly(NetWasm.Browser.IndexedDbKey key) -> NetWasm.Browser.IndexedDbKeyRange!
+static NetWasm.Browser.IndexedDbKeyRange.From(NetWasm.Browser.IndexedDbKey lower, bool exclusive = false) -> NetWasm.Browser.IndexedDbKeyRange!
+static NetWasm.Browser.IndexedDbKeyRange.StartsWith(string! prefix) -> NetWasm.Browser.IndexedDbKeyRange!
+static NetWasm.Browser.IndexedDbKeyRange.UpTo(NetWasm.Browser.IndexedDbKey upper, bool exclusive = false) -> NetWasm.Browser.IndexedDbKeyRange!
+static NetWasm.Browser.Interop.BrowserAbortSignal.From(System.Threading.CancellationToken cancellationToken) -> NetWasm.Browser.Interop.BrowserAbortSignal!
+static NetWasm.Browser.Interop.BrowserAbortSignal.None.get -> NetWasm.Browser.Interop.BrowserAbortSignal!
+static NetWasm.Browser.Interop.BrowserResult.Drop(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static NetWasm.Browser.Interop.BrowserResult.IsError(int result) -> bool
+static NetWasm.Browser.Interop.BrowserResult.TakeBytes(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+static NetWasm.Browser.Interop.BrowserResult.TakeDouble(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> double
+static NetWasm.Browser.Interop.BrowserResult.TakeDoubles(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> double[]!
+static NetWasm.Browser.Interop.BrowserResult.TakeInt32(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> int
+static NetWasm.Browser.Interop.BrowserResult.TakeNullableString(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string?
+static NetWasm.Browser.Interop.BrowserResult.TakeString(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static NetWasm.Browser.Interop.BrowserResult.TakeStrings(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string![]!
+static NetWasm.Browser.Interop.BrowserResult.ThrowIfError(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static NetWasm.Browser.Interop.BrowserResult.ToException(int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Exception!
+static NetWasm.Browser.KeyValueStorageExtensions.GetItem<T>(this NetWasm.Browser.IKeyValueStorage! storage, string! key, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> T?
+static NetWasm.Browser.KeyValueStorageExtensions.GetItem<T>(this NetWasm.Browser.IKeyValueStorage! storage, string! key, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> T?
+static NetWasm.Browser.KeyValueStorageExtensions.SetItem<T>(this NetWasm.Browser.IKeyValueStorage! storage, string! key, T value, NetWasm.Browser.BrowserJsonTypeInfo<T>! typeInfo) -> void
+static NetWasm.Browser.KeyValueStorageExtensions.SetItem<T>(this NetWasm.Browser.IKeyValueStorage! storage, string! key, T value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> void
+static NetWasm.Browser.LocalStorage.Clear() -> void
+static NetWasm.Browser.LocalStorage.ContainsKey(string! key) -> bool
+static NetWasm.Browser.LocalStorage.Count.get -> int
+static NetWasm.Browser.LocalStorage.Default.get -> NetWasm.Browser.IKeyValueStorage!
+static NetWasm.Browser.LocalStorage.GetItem(string! key) -> string?
+static NetWasm.Browser.LocalStorage.IsAvailable.get -> bool
+static NetWasm.Browser.LocalStorage.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static NetWasm.Browser.LocalStorage.RemoveItem(string! key) -> bool
+static NetWasm.Browser.LocalStorage.SetItem(string! key, string! value) -> void
+static NetWasm.Browser.SessionStorage.Clear() -> void
+static NetWasm.Browser.SessionStorage.ContainsKey(string! key) -> bool
+static NetWasm.Browser.SessionStorage.Count.get -> int
+static NetWasm.Browser.SessionStorage.Default.get -> NetWasm.Browser.IKeyValueStorage!
+static NetWasm.Browser.SessionStorage.GetItem(string! key) -> string?
+static NetWasm.Browser.SessionStorage.IsAvailable.get -> bool
+static NetWasm.Browser.SessionStorage.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static NetWasm.Browser.SessionStorage.RemoveItem(string! key) -> bool
+static NetWasm.Browser.SessionStorage.SetItem(string! key, string! value) -> void
+static NetWasm.Browser.StorageManager.Default.get -> NetWasm.Browser.IStorageManager!
+static NetWasm.Browser.StorageManager.EstimateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.StorageEstimate>!
+static NetWasm.Browser.StorageManager.IsPersistedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+static NetWasm.Browser.StorageManager.IsSupported.get -> bool
+static NetWasm.Browser.StorageManager.PersistAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+virtual NetWasm.Browser.BrowserFile.Dispose(bool disposing) -> void
+virtual NetWasm.Browser.BrowserFile.ReadAllTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+virtual NetWasm.Browser.FetchBody.Dispose(bool disposing) -> void

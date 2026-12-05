@@ -1,0 +1,113 @@
+#nullable enable
+NetWasm.Browser.Testing.FakeBrowserEnvironment
+NetWasm.Browser.Testing.FakeBrowserEnvironment.ColorScheme.get -> NetWasm.Browser.ColorScheme
+NetWasm.Browser.Testing.FakeBrowserEnvironment.ColorScheme.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.ColorSchemeChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.DevicePixelRatio.get -> double
+NetWasm.Browser.Testing.FakeBrowserEnvironment.DevicePixelRatio.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.DevicePixelRatioChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.FakeBrowserEnvironment() -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.IsOnline.get -> bool
+NetWasm.Browser.Testing.FakeBrowserEnvironment.IsOnline.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.IsVisible.get -> bool
+NetWasm.Browser.Testing.FakeBrowserEnvironment.IsVisible.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.Testing.FakeBrowserEnvironment.Languages.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.LanguagesChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.OnlineChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.PrefersReducedMotion.get -> bool
+NetWasm.Browser.Testing.FakeBrowserEnvironment.PrefersReducedMotion.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.PrefersReducedMotionChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.Realm.get -> NetWasm.Browser.JavaScriptRealm
+NetWasm.Browser.Testing.FakeBrowserEnvironment.Realm.set -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.SetMediaQuery(string! query, bool matches) -> void
+NetWasm.Browser.Testing.FakeBrowserEnvironment.VisibilityChanged -> System.EventHandler?
+NetWasm.Browser.Testing.FakeBrowserEnvironment.WatchMediaQuery(string! query) -> NetWasm.Browser.IMediaQuery!
+NetWasm.Browser.Testing.FakeClipboard
+NetWasm.Browser.Testing.FakeClipboard.DenyAccess.get -> bool
+NetWasm.Browser.Testing.FakeClipboard.DenyAccess.set -> void
+NetWasm.Browser.Testing.FakeClipboard.FakeClipboard() -> void
+NetWasm.Browser.Testing.FakeClipboard.GetHtmlAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+NetWasm.Browser.Testing.FakeClipboard.GetImageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
+NetWasm.Browser.Testing.FakeClipboard.GetTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+NetWasm.Browser.Testing.FakeClipboard.Html.get -> string?
+NetWasm.Browser.Testing.FakeClipboard.Html.set -> void
+NetWasm.Browser.Testing.FakeClipboard.Image.get -> byte[]?
+NetWasm.Browser.Testing.FakeClipboard.Image.set -> void
+NetWasm.Browser.Testing.FakeClipboard.IsSupported.get -> bool
+NetWasm.Browser.Testing.FakeClipboard.IsSupported.set -> void
+NetWasm.Browser.Testing.FakeClipboard.SetHtmlAsync(string! html, string? plainText = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.Testing.FakeClipboard.SetImageAsync(byte[]! png, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.Testing.FakeClipboard.SetTextAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.Testing.FakeClipboard.Text.get -> string!
+NetWasm.Browser.Testing.FakeClipboard.Text.set -> void
+NetWasm.Browser.Testing.FakeFetchClient
+NetWasm.Browser.Testing.FakeFetchClient.FakeFetchClient() -> void
+NetWasm.Browser.Testing.FakeFetchClient.Fallback.get -> System.Func<NetWasm.Browser.FetchRequest!, NetWasm.Browser.FetchResponse!>!
+NetWasm.Browser.Testing.FakeFetchClient.Fallback.set -> void
+NetWasm.Browser.Testing.FakeFetchClient.Map(string! method, string! url, System.Func<NetWasm.Browser.FetchRequest!, NetWasm.Browser.FetchResponse!>! respond) -> NetWasm.Browser.Testing.FakeFetchClient!
+NetWasm.Browser.Testing.FakeFetchClient.Requests.get -> System.Collections.Generic.IReadOnlyList<NetWasm.Browser.FetchRequest!>!
+NetWasm.Browser.Testing.FakeFetchClient.SendAsync(NetWasm.Browser.FetchRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FetchResponse!>!
+NetWasm.Browser.Testing.FakeFilePicker
+NetWasm.Browser.Testing.FakeFilePicker.Enqueue(params NetWasm.Browser.BrowserFile![]! files) -> void
+NetWasm.Browser.Testing.FakeFilePicker.EnqueueCancel() -> void
+NetWasm.Browser.Testing.FakeFilePicker.FakeFilePicker() -> void
+NetWasm.Browser.Testing.FakeFilePicker.IsSupported.get -> bool
+NetWasm.Browser.Testing.FakeFilePicker.IsSupported.set -> void
+NetWasm.Browser.Testing.FakeFilePicker.LastOptions.get -> NetWasm.Browser.FilePickOptions?
+NetWasm.Browser.Testing.FakeFilePicker.PickAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.BrowserFile?>!
+NetWasm.Browser.Testing.FakeFilePicker.PickCount.get -> int
+NetWasm.Browser.Testing.FakeFilePicker.PickMultipleAsync(NetWasm.Browser.FilePickOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<NetWasm.Browser.BrowserFile!>!>!
+NetWasm.Browser.Testing.FakeFileSaver
+NetWasm.Browser.Testing.FakeFileSaver.FakeFileSaver() -> void
+NetWasm.Browser.Testing.FakeFileSaver.IsSupported.get -> bool
+NetWasm.Browser.Testing.FakeFileSaver.IsSupported.set -> void
+NetWasm.Browser.Testing.FakeFileSaver.Method.get -> NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.Testing.FakeFileSaver.Method.set -> void
+NetWasm.Browser.Testing.FakeFileSaver.OpenWriteAsync(string! suggestedName, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream?>!
+NetWasm.Browser.Testing.FakeFileSaver.SaveAsync(string! suggestedName, byte[]! content, NetWasm.Browser.FileSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.FileSaveMethod>!
+NetWasm.Browser.Testing.FakeFileSaver.Saved.get -> System.Collections.Generic.IReadOnlyList<NetWasm.Browser.Testing.SavedFile!>!
+NetWasm.Browser.Testing.FakeIndexedDb
+NetWasm.Browser.Testing.FakeIndexedDb.DeleteDatabaseAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetWasm.Browser.Testing.FakeIndexedDb.FakeIndexedDb() -> void
+NetWasm.Browser.Testing.FakeIndexedDb.GetDatabaseNamesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+NetWasm.Browser.Testing.FakeIndexedDb.IsSupported.get -> bool
+NetWasm.Browser.Testing.FakeIndexedDb.IsSupported.set -> void
+NetWasm.Browser.Testing.FakeIndexedDb.OpenAsync(string! name, int version, System.Func<NetWasm.Browser.IIndexedDbUpgrade!, System.Threading.Tasks.Task!>? upgrade = null, NetWasm.Browser.IndexedDbOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.IIndexedDbDatabase!>!
+NetWasm.Browser.Testing.FakeKeyValueStorage
+NetWasm.Browser.Testing.FakeKeyValueStorage.Clear() -> void
+NetWasm.Browser.Testing.FakeKeyValueStorage.ContainsKey(string! key) -> bool
+NetWasm.Browser.Testing.FakeKeyValueStorage.Count.get -> int
+NetWasm.Browser.Testing.FakeKeyValueStorage.FakeKeyValueStorage() -> void
+NetWasm.Browser.Testing.FakeKeyValueStorage.GetItem(string! key) -> string?
+NetWasm.Browser.Testing.FakeKeyValueStorage.IsAvailable.get -> bool
+NetWasm.Browser.Testing.FakeKeyValueStorage.IsAvailable.set -> void
+NetWasm.Browser.Testing.FakeKeyValueStorage.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+NetWasm.Browser.Testing.FakeKeyValueStorage.QuotaCharacters.get -> int?
+NetWasm.Browser.Testing.FakeKeyValueStorage.QuotaCharacters.set -> void
+NetWasm.Browser.Testing.FakeKeyValueStorage.RemoveItem(string! key) -> bool
+NetWasm.Browser.Testing.FakeKeyValueStorage.SetItem(string! key, string! value) -> void
+NetWasm.Browser.Testing.FakeStorageManager
+NetWasm.Browser.Testing.FakeStorageManager.EstimateAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetWasm.Browser.StorageEstimate>!
+NetWasm.Browser.Testing.FakeStorageManager.FakeStorageManager() -> void
+NetWasm.Browser.Testing.FakeStorageManager.GrantPersistence.get -> bool
+NetWasm.Browser.Testing.FakeStorageManager.GrantPersistence.set -> void
+NetWasm.Browser.Testing.FakeStorageManager.IsPersisted.get -> bool
+NetWasm.Browser.Testing.FakeStorageManager.IsPersisted.set -> void
+NetWasm.Browser.Testing.FakeStorageManager.IsPersistedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+NetWasm.Browser.Testing.FakeStorageManager.IsSupported.get -> bool
+NetWasm.Browser.Testing.FakeStorageManager.IsSupported.set -> void
+NetWasm.Browser.Testing.FakeStorageManager.PersistAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+NetWasm.Browser.Testing.FakeStorageManager.Quota.get -> long
+NetWasm.Browser.Testing.FakeStorageManager.Quota.set -> void
+NetWasm.Browser.Testing.FakeStorageManager.Usage.get -> long
+NetWasm.Browser.Testing.FakeStorageManager.Usage.set -> void
+NetWasm.Browser.Testing.SavedFile
+NetWasm.Browser.Testing.SavedFile.Content.get -> byte[]!
+NetWasm.Browser.Testing.SavedFile.Method.get -> NetWasm.Browser.FileSaveMethod
+NetWasm.Browser.Testing.SavedFile.Name.get -> string!
+NetWasm.Browser.Testing.SavedFile.Options.get -> NetWasm.Browser.FileSaveOptions!
+static NetWasm.Browser.Testing.FakeFetchClient.Bytes(byte[]! bytes, System.Net.HttpStatusCode statusCode = System.Net.HttpStatusCode.OK) -> NetWasm.Browser.FetchResponse!
+static NetWasm.Browser.Testing.FakeFetchClient.Json(string! json, System.Net.HttpStatusCode statusCode = System.Net.HttpStatusCode.OK) -> NetWasm.Browser.FetchResponse!
+static NetWasm.Browser.Testing.FakeFetchClient.Text(string! text, System.Net.HttpStatusCode statusCode = System.Net.HttpStatusCode.OK, string! contentType = "text/plain; charset=utf-8") -> NetWasm.Browser.FetchResponse!
+static NetWasm.Browser.Testing.FakeIndexedDb.EndTurn() -> void

@@ -15,7 +15,14 @@
       <Key>$(PublicKey)</Key>
     </InternalsVisibleTo>
   </ItemDefinitionGroup>
-  <Target Name="NetWasmLibraryRequireUpstreamKey" BeforeTargets="CoreCompile">
+  <!-- A NetWasm-authored library (NetWasmAuthoredLibrary=true) has no upstream assembly to stand in for: it is not
+       strong-named, and its assembly version follows its package version. -->
+  <PropertyGroup Condition="'$(NetWasmAuthoredLibrary)' == 'true'">
+    <SignAssembly>false</SignAssembly>
+    <PublicSign>false</PublicSign>
+    <AssemblyVersion>$(FileVersion).0</AssemblyVersion>
+  </PropertyGroup>
+  <Target Name="NetWasmLibraryRequireUpstreamKey" BeforeTargets="CoreCompile" Condition="'$(NetWasmAuthoredLibrary)' != 'true'">
     <Error Condition="'$(AssemblyOriginatorKeyFile)' == '' or !Exists('$(AssemblyOriginatorKeyFile)')"
            Text="Assembly '$(AssemblyName)' has no upstream public key; set StrongNameKeyId to the key upstream signs it with." />
   </Target>

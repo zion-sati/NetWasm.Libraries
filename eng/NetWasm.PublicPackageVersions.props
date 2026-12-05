@@ -19,11 +19,14 @@
     <NetWasmMicrosoftExtensionsHostingPackageVersion>0.4.2</NetWasmMicrosoftExtensionsHostingPackageVersion>
     <NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>
     <NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>
+    <!-- NetWasm-authored packages. -->
+    <NetWasmBrowserPackageVersion>0.4.2</NetWasmBrowserPackageVersion>
+    <NetWasmBrowserTestingPackageVersion>0.4.2</NetWasmBrowserTestingPackageVersion>
 
     <!-- Microsoft's own packages, where they run on NetWasm unchanged; the ports depend on them. -->
     <MicrosoftExtensionsPackageVersion>11.0.0</MicrosoftExtensionsPackageVersion>
 
     <!-- Test-only dependency. TUnit remains outside the production package DAG. -->
-    <NetWasmTUnitPackageVersion>0.16.0</NetWasmTUnitPackageVersion>
+    <NetWasmTUnitPackageVersion>0.16.1</NetWasmTUnitPackageVersion>
   </PropertyGroup>
 </Project>

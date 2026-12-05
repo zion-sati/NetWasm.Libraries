@@ -18,6 +18,9 @@
        TargetFramework is a global property, so this holds before the project's own conditions read it. -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
     <NetWasmTestLane>true</NetWasmTestLane>
+    <!-- The suites compare messages with desktop .NET's, so the lane prints .NET's sentences, not the resource keys
+         that NetWasm's SDK answers with by default (UseSystemResourceKeys, as Blazor WebAssembly's does). -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Xunit" />

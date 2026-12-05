@@ -2,6 +2,7 @@
 
 | Path | License |
 | --- | --- |
+| `src/NetWasm.Browser/**`, `src/NetWasm.Browser.Testing/**`, `tools/NetWasm.Browser.Json.Generator/**` | MIT (NetWasm-authored; no upstream source) |
 | `src/**` | MIT and retained upstream notices |
 | `tools/**` | MIT |
 | `tests/**` | MIT |

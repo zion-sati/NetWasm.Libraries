@@ -27,6 +27,10 @@ public static partial class ConfigurationBinder
         "Cannot create instance of type '{0}' because it is missing a public instance constructor.";
     private const string ErrorMultipleParameterizedConstructors =
         "Cannot create instance of type '{0}' because it has multiple public parameterized constructors.";
+    private const string ErrorNonPublicPropertiesNotGenerated =
+        "BindNonPublicProperties was set for '{0}', but no binding call the NetWasm configuration binding generator saw may set it for that type. Set it in a lambda passed to the Get, Bind or Configure call.";
+    private const string ErrorUnseenType =
+        "Cannot bind an instance of '{0}' where '{1}' binds: the NetWasm configuration binding generator binds the run-time types it saw and can name, and it did not see '{0}'.";
     private const string ErrorParameterHasNoMatchingConfig =
         "Cannot create instance of type '{0}' because parameter '{1}' has no matching config. Each parameter in the constructor that does not have a default value must have a corresponding config entry.";
 
@@ -54,6 +58,17 @@ public static partial class ConfigurationBinder
     public static InvalidOperationException ParameterHasNoMatchingConfig(Type type, string parameter) =>
         new(Format(ErrorParameterHasNoMatchingConfig, type, parameter));
 
+    // Generated code binds non-public properties only for the types a binding call that may set
+    // BindNonPublicProperties names; another call that sets it fails rather than leave them unbound.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static NotSupportedException NonPublicPropertiesNotGenerated(Type type) =>
+        new(Format(ErrorNonPublicPropertiesNotGenerated, type));
+
+    // Upstream binds the properties of an instance's run-time type; generated code binds those of the types derived from
+    // the bound type that it could name, and fails for any other.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static NotSupportedException UnseenType(Type type, Type bound) => new(Format(ErrorUnseenType, type, bound));
+
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static InvalidOperationException GeneralErrorWhenBinding(Exception exception) =>
         new(Format(ErrorGeneralErrorWhenBinding, nameof(BinderOptions.ErrorOnUnknownConfiguration)), exception);
@@ -76,15 +91,50 @@ public static partial class ConfigurationBinder
         return false;
     }
 
-    // Upstream's BindProperties under ErrorOnUnknownConfiguration: every child must name a property, ignoring case.
+    // Upstream's BindInstance for a type a TypeConverter converts: 1 with the section's value when it has one, else 0.
+    // A section with no value but children takes upstream's object path: a point that holds no instance gets one from
+    // CreateInstance, as activation says (1: the caller creates it, so this returns 2 before checking; 2 to 4: it fails
+    // as an abstract type or interface, a type without a public constructor or one with several parameterized ones;
+    // 5: a read-only point stays empty and unchecked; 0: nothing is created), then BindProperties' check runs. For 6, an
+    // object point holding an instance, this returns 3: the caller binds the instance by its run-time type.
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void ThrowOnUnknownConfiguration(IConfiguration configuration, Type instanceType, string[] propertyNames)
+    public static int ReadValue(
+        IConfiguration configuration, BinderOptions options, Type type, string? propertyKeys, int activation, out string? value, out string? path)
+    {
+        if (ValueIsPresent(configuration, out value, out path)) return 1;
+        if (!HasChildren(configuration, options, type)) return 0;
+        switch (activation)
+        {
+            case 1:
+                return 2;
+            case 2:
+                throw CannotActivateAbstractOrInterface(type);
+            case 3:
+                throw MissingPublicInstanceConstructor(type);
+            case 4:
+                throw MultipleParameterizedConstructors(type);
+            case 5:
+                return 0;
+            case 6:
+                return 3;
+        }
+        if (options.ErrorOnUnknownConfiguration) ThrowOnUnknownConfiguration(configuration, type, propertyKeys);
+        return 0;
+    }
+
+    // Upstream's BindProperties under ErrorOnUnknownConfiguration: every child must name a property, ignoring case.
+    // The names come as one string, its first character the separator between them, or null for none.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void ThrowOnUnknownConfiguration(IConfiguration configuration, Type instanceType, string? propertyKeys)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        var names = new HashSet<string>(propertyNames, StringComparer.OrdinalIgnoreCase);
+        HashSet<string>? names = null;
         List<string>? missing = null;
         foreach (IConfigurationSection child in configuration.GetChildren())
         {
+            names ??= propertyKeys is { Length: > 0 }
+                ? new HashSet<string>(propertyKeys.Substring(1).Split(propertyKeys[0]), StringComparer.OrdinalIgnoreCase)
+                : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (!names.Contains(child.Key)) (missing ??= new()).Add($"'{child.Key}'");
         }
         if (missing is not null)
