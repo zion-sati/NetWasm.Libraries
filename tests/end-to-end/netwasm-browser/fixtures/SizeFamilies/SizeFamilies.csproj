@@ -1,0 +1,18 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- One app per API family, chosen with -p:SizeFamily=<name> (size.json). Family None is the baseline: an async
+       export awaiting an async import, so each family's delta is the package's code alone. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SizeFamily Condition="'$(SizeFamily)' == ''">None</SizeFamily>
+    <DefineConstants>$(DefineConstants);SIZE_$(SizeFamily.ToUpperInvariant())</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NetWasm.Browser" Version="$(NetWasmBrowserTestVersion)" />
+    <NetWasmJavaScriptModule Include="base.mjs" Module="size.base" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- Fakes for NetWasm.Browser's interfaces, for unit tests on ordinary .NET (and in NetWasm apps). NetWasm-authored. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>NetWasm.Browser.Testing</AssemblyName>
+    <RootNamespace>NetWasm.Browser.Testing</RootNamespace>
+    <NetWasmAuthoredLibrary>true</NetWasmAuthoredLibrary>
+    <IsPackable>true</IsPackable>
+    <PackageId>NetWasm.Browser.Testing</PackageId>
+    <Version>$(NetWasmBrowserTestingPackageVersion)</Version>
+    <PackageVersion>$(NetWasmBrowserTestingPackageVersion)</PackageVersion>
+    <Description>Fakes for NetWasm.Browser (fetch, clipboard, storage, IndexedDB, environment, file picker and saver) for unit tests.</Description>
+    <PackageTags>netwasm;browser;testing;fakes</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NetWasm.Browser/NetWasm.Browser.csproj" Condition="'$(NetWasmPackPackageGraph)' != 'true'" />
+    <!-- PrivateAssets none: a test project that references only this package still gets NetWasm.Browser's analyzer
+         (the browser JSON generator) and build files. -->
+    <PackageReference Include="NetWasm.Browser" Version="$(NetWasmBrowserPackageVersion)" PrivateAssets="none" Condition="'$(NetWasmPackPackageGraph)' == 'true'" />
+    <!-- New public API goes in PublicAPI.Unshipped.txt, or the build fails with RS0016. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,74 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- Browser APIs for NetWasm apps: NetWasm-authored, not a port. net10.0-netwasm carries the implementations;
+       netstandard2.1 carries only the interfaces and model types, so ordinary .NET test projects can reference them
+       and fake them. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-netwasm;netstandard2.1</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <AssemblyName>NetWasm.Browser</AssemblyName>
+    <RootNamespace>NetWasm.Browser</RootNamespace>
+    <NetWasmAuthoredLibrary>true</NetWasmAuthoredLibrary>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>true</IsPackable>
+    <PackageId>NetWasm.Browser</PackageId>
+    <Version>$(NetWasmBrowserPackageVersion)</Version>
+    <PackageVersion>$(NetWasmBrowserPackageVersion)</PackageVersion>
+    <Description>Browser APIs for NetWasm apps, in idiomatic C#: no HttpClient, pay only for what you call.</Description>
+    <PackageTags>netwasm;browser;webassembly;javascript;interop</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+    <!-- RS0026: overloads that differ by their JSON metadata type (JsonTypeInfo<T> or BrowserJsonTypeInfo<T>) and
+         share an optional CancellationToken are deliberate, as in System.Net.Http.Json. -->
+    <NoWarn>$(NoWarn);RS0026</NoWarn>
+    <NetWasmBrowserJsonGeneratorProject>../../tools/NetWasm.Browser.Json.Generator/NetWasm.Browser.Json.Generator.csproj</NetWasmBrowserJsonGeneratorProject>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);NetWasmCollectBrowserJsonGenerator</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Abstractions/**/*.cs" />
+    <Compile Include="Browser/**/*.cs" Condition="'$(TargetFramework)' == 'net10.0-netwasm'" />
+    <Compile Include="Managed/**/*.cs" Condition="'$(TargetFramework)' != 'net10.0-netwasm'" />
+    <!-- System.Text.Json is part of the net10.0-netwasm framework (an app pays for it only if it calls the JSON
+         members); the netstandard2.1 contract gets it from NuGet. -->
+    <InternalsVisibleTo Include="NetWasm.Browser.Tests" />
+    <!-- The public API is tracked per target framework (the netstandard2.1 contract has no browser classes): new API
+         goes in PublicAPI/<tfm>/PublicAPI.Unshipped.txt, or the build fails with RS0016. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI/$(TargetFramework)/PublicAPI.Shipped.txt;PublicAPI/$(TargetFramework)/PublicAPI.Unshipped.txt" />
+    <PackageReference Include="System.Text.Json" Version="10.0.0" Condition="'$(TargetFramework)' == 'netstandard2.1'" />
+    <!-- The browser JSON source generator ships in the package as an analyzer. -->
+    <ProjectReference Include="$(NetWasmBrowserJsonGeneratorProject)"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+    <None Include="build/NetWasm.Browser.targets" Pack="true" PackagePath="build/;buildTransitive/" />
+    <None Include="build/js/*.mjs" Pack="true" PackagePath="build/js/;buildTransitive/js/" />
+  </ItemGroup>
+
+  <!-- The analyzer is one package file for every target framework, so one inner build adds it. -->
+  <Target Name="NetWasmCollectBrowserJsonGenerator"
+          Returns="@(TfmSpecificPackageFile)"
+          Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
+    <MSBuild Projects="$(NetWasmBrowserJsonGeneratorProject)"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false"
+             RemoveProperties="TargetFramework;TargetFrameworkIdentifier;TargetFrameworkVersion;TargetFrameworkMoniker">
+      <Output TaskParameter="TargetOutputs" ItemName="_NetWasmBrowserJsonGeneratorOutput" />
+    </MSBuild>
+    <Error Code="NWBJ011"
+           Condition="'@(_NetWasmBrowserJsonGeneratorOutput->Count())' != '1'"
+           Text="The browser JSON generator build must produce exactly one analyzer assembly." />
+    <Error Code="NWBJ012"
+           Condition="'@(_NetWasmBrowserJsonGeneratorOutput)' != '' AND !Exists('@(_NetWasmBrowserJsonGeneratorOutput)')"
+           Text="The browser JSON generator assembly was not built before packaging." />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_NetWasmBrowserJsonGeneratorOutput)">
+        <PackagePath>analyzers/dotnet/cs/%(Filename)%(Extension)</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+</Project>

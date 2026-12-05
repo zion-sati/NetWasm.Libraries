@@ -13,15 +13,19 @@ NOTICE = (
     "// SPDX-License-Identifier: MIT",
 )
 UPSTREAM = "// Licensed to the .NET Foundation under one or more agreements."
+# Packages NetWasm wrote itself, not ports.
+AUTHORED_PACKAGES = ("src/NetWasm.Browser/", "src/NetWasm.Browser.Testing/")
 # Tools ported from upstream, which keep upstream's notice.
 PORTED_TOOLS = ("tools/NetWasm.Microsoft.Extensions.Logging.Generator/",)
 COPYRIGHT = "Copyright (c) 2026 Zion Sati and NetWasm contributors (https://github.com/zion-sati/NetWasm)"
 
 
 def is_original(relative: str) -> bool:
-    """NetWasm's own code: the tools it wrote, every test, and the generated-activation runtime."""
+    """NetWasm's own code: the packages and tools it wrote, every test, and the generated-activation runtime."""
     if relative.startswith("tools/"):
         return not relative.startswith(PORTED_TOOLS)
+    if relative.startswith(AUTHORED_PACKAGES):
+        return True
     return relative.startswith("tests/") or (relative.startswith("src/") and "/Generated/" in relative)
 
 

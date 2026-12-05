@@ -143,9 +143,11 @@ NUGET_PACKAGES="${package_cache}" dotnet restore "${seed_project}" \
 
 root_projects=(
   src/NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions/NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions.csproj
+  src/NetWasm.Browser/NetWasm.Browser.csproj
 )
 
 dependent_projects=(
+  src/NetWasm.Browser.Testing/NetWasm.Browser.Testing.csproj
   src/NetWasm.Microsoft.Extensions.DependencyInjection/NetWasm.Microsoft.Extensions.DependencyInjection.csproj
   src/NetWasm.Microsoft.Extensions.Configuration.Binder/NetWasm.Microsoft.Extensions.Configuration.Binder.csproj
   src/NetWasm.Microsoft.Extensions.Options/NetWasm.Microsoft.Extensions.Options.csproj

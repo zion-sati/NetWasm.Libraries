@@ -24,3 +24,28 @@ through the `net10.0-netwasm` target.
 Set `NETWASM_LIBRARIES_TEST_SHARD=<index>/<count>` to run one part of the suite:
 `2/3` runs every third test project starting with the second. CI runs the three
 shards on linux-x64.
+
+## Browser tests (NetWasm.Browser)
+
+`NetWasm.Browser` calls browser APIs, so its tests run in real browsers. Install
+Playwright and its browsers once:
+
+```sh
+(cd tests/end-to-end/netwasm-browser/runner && npm ci && npx playwright install chromium firefox webkit)
+```
+
+Then run:
+
+```sh
+eng/test-browser.sh
+```
+
+The script builds the packages with `eng/build-packages.sh`, publishes the
+fixtures in `tests/end-to-end/netwasm-browser` against the packed
+`NetWasm.Browser`, and runs them: a page and a worker in Chromium, Firefox and
+WebKit, a Node.js host, an ordinary `net10.0` project against the
+`netstandard2.1` contract, and the size checks in `size.json` (a package that is
+referenced but unused must add nothing). `NETWASM_BROWSER_TEST_BROWSERS` picks
+the browsers. Playwright 1.65.1 or later is needed on macOS 27: earlier Firefox
+builds hang at launch there.
+

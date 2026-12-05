@@ -14,3 +14,31 @@ The dependency-injection packages are adapted from
 the MIT License. Runtime constructor discovery and delegate creation are
 replaced by deterministic source generation. The generator under `tools/` is
 NetWasm-authored MIT-licensed code and is shipped only as a build-time analyzer.
+
+The Configuration.Binder package and its generator under `tools/` are
+NetWasm-authored MIT-licensed code. They reproduce the behavior of upstream's
+reflection binder in `Microsoft.Extensions.Configuration.Binder` 11.0.0
+(`src/runtime/src/libraries/Microsoft.Extensions.Configuration.Binder`); only
+its exception messages and its source generator's list of types binding
+cannot hold are taken from upstream's sources.
+
+The Options and Logging packages, including the `LoggerMessage` source
+generator, are adapted from the public .NET 10 release tag `v10.0.0`
+(`b0f34d51fccc69fd334253924abd8d6853fad7aa`) under the MIT License. The
+runtime profile replaces reflection-based provider discovery with explicit
+managed provider identity, keeps console output synchronous, and excludes the
+EventLog, EventSource, Debug, configuration-reload, background-queue, and
+Generic Host surfaces.
+
+`ServiceProviderKeyedServiceExtensions` retains the port's keyed lookup behavior
+under the upstream declaring-type identity. The six non-extension forwarding
+methods on `ServiceProviderServiceExtensions` are a NetWasm compatibility shim
+for its 0.4.1 API; they are not additional upstream extension methods.
+
+## NetWasm-authored packages
+
+`NetWasm.Browser` (`src/NetWasm.Browser`) and its test fakes,
+`NetWasm.Browser.Testing` (`src/NetWasm.Browser.Testing`), and the browser JSON generator
+(`tools/NetWasm.Browser.Json.Generator`, shipped inside `NetWasm.Browser`), are NetWasm-authored
+MIT-licensed code. They are not adapted from upstream and carry no upstream source. They are
+not strong-named, because they stand in for no upstream assembly.

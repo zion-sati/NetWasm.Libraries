@@ -1,0 +1,6 @@
+{
+  "name": "netwasm-browser-spike-runner",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "playwright": "1.65.1" }
+}
