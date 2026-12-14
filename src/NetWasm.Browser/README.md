@@ -171,8 +171,9 @@ await using (var tx = db.BeginTransaction("notes", IndexedDbMode.ReadWrite))
 ```
 
 - **One transaction, its own requests.** A transaction stays open while its code awaits only its own requests, loops
-  over its cursors included. Awaiting anything else (a fetch, a timer, `Task.Yield`) lets the browser commit it, and
-  its next request throws `BrowserException` with `BrowserError.TransactionInactive`. Fetch first, then write.
+  over its cursors included. Awaiting anything else (a fetch, a timer, `Task.Yield`) can let the browser commit it,
+  and its next request or `CommitAsync` then throws `BrowserException` with `BrowserError.TransactionInactive`; the
+  work before that await is written. Fetch first, then write.
 - **Upgrades.** A higher version runs the upgrade callback inside the upgrade's transaction, under the same rule. If
   the callback awaits something else, the browser commits the upgrade part done; `OpenAsync` then closes the connection
   and throws `TransactionInactive` instead of returning a half-upgraded database. A throw aborts the upgrade.
