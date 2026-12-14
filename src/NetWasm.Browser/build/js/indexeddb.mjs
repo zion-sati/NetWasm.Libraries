@@ -264,9 +264,13 @@ export function commit(txId) {
     // Finished before CommitAsync: aborted, or committed by the browser when the code awaited something else, which
     // throws so that await gets found, although the data is written.
     if (st.done) { resolve(st.aborted ? failed() : runtime.fail(finished())); return; }
-    st.tx.addEventListener("complete", () => resolve(0));
+    // commit() refuses a transaction that is no longer active: the browser is committing it on its own because the
+    // code awaited something else, and its complete event has not come yet (the code resumed in the browser's next
+    // task, say). That is the finished transaction above, reported once it completes.
+    let committing = false;
+    try { st.tx.commit?.(); } catch { committing = true; }
+    st.tx.addEventListener("complete", () => resolve(committing ? runtime.fail(finished()) : 0));
     st.tx.addEventListener("abort", () => resolve(failed()));
-    try { st.tx.commit?.(); } catch { /* already committing */ }
   });
 }
 export function abort(txId) { const st = runtime.get(txId); if (!st.done) { try { st.tx.abort(); } catch { /* finishing */ } } }

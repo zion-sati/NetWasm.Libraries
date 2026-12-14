@@ -12,8 +12,9 @@ namespace NetWasm.Browser;
 /// <summary>IndexedDB: the origin's databases of object stores, in pages and workers.</summary>
 /// <remarks>
 /// A transaction stays open while its code awaits only the transaction's own requests. Awaiting anything else (a
-/// timer, a fetch, <c>Task.Yield</c>) lets the browser commit it, and its next request throws
-/// <see cref="BrowserException"/> with <see cref="BrowserError.TransactionInactive"/>.
+/// timer, a fetch, <c>Task.Yield</c>) can let the browser commit it, and its next request or
+/// <see cref="IIndexedDbTransaction.CommitAsync"/> then throws <see cref="BrowserException"/> with
+/// <see cref="BrowserError.TransactionInactive"/>.
 /// </remarks>
 public interface IIndexedDb
 {

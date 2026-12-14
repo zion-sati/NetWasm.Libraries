@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NetWasm.Browser;
+using NetWasm.Browser.Interop;
 
 public sealed class Todo
 {
@@ -226,6 +227,17 @@ internal static class IndexedDbChecks
             await c.ThrowsAsync<BrowserException>(() => tx.CommitAsync(), "commit after a foreign await", e => e.Error == BrowserError.TransactionInactive);
         }
 
+        // The same when the code resumes before the browser has finished committing on its own: a zero-millisecond
+        // timer resumes in the browser's next task, ahead of the transaction's complete event, while the transaction
+        // refuses commit() but has not finished.
+        await using (var tx = db.BeginTransaction("todos", IndexedDbMode.ReadWrite))
+        {
+            await tx.Store("todos", todoJson).PutAsync(new Todo { Id = 503, Title = "next task" });
+            BrowserResult.TakeInt32(await CoreChecks.Slow(0, 0));
+            await c.ThrowsAsync<BrowserException>(() => tx.CommitAsync(), "commit after a foreign await, before the browser's commit completes",
+                e => e.Error == BrowserError.TransactionInactive);
+        }
+
         // Cancelling the token aborts the transaction.
         using (var cancel = new CancellationTokenSource())
         {
@@ -238,7 +250,8 @@ internal static class IndexedDbChecks
         await using (var tx = db.BeginTransaction("todos"))
         {
             var todos = tx.Store("todos", todoJson);
-            c.True(await todos.GetAsync(500) is not null && await todos.GetAsync(501) is null && await todos.GetAsync(502) is not null, "the work before the foreign await committed");
+            c.True(await todos.GetAsync(500) is not null && await todos.GetAsync(501) is null && await todos.GetAsync(502) is not null
+                && await todos.GetAsync(503) is not null, "the work before the foreign await committed");
             c.True(await todos.GetAsync(600) is null, "the cancelled write is gone");
         }
     }
