@@ -36,7 +36,7 @@
          goes in PublicAPI/<tfm>/PublicAPI.Unshipped.txt, or the build fails with RS0016. -->
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI/$(TargetFramework)/PublicAPI.Shipped.txt;PublicAPI/$(TargetFramework)/PublicAPI.Unshipped.txt" />
-    <PackageReference Include="System.Text.Json" Version="10.0.0" Condition="'$(TargetFramework)' == 'netstandard2.1'" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'netstandard2.1'" />
     <!-- The browser JSON source generator ships in the package as an analyzer. -->
     <ProjectReference Include="$(NetWasmBrowserJsonGeneratorProject)"
                       ReferenceOutputAssembly="false"
