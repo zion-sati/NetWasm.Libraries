@@ -36,7 +36,8 @@ public interface IClipboard
     Task SetHtmlAsync(string html, string? plainText = null, CancellationToken cancellationToken = default);
 
     /// <summary>Writes a PNG image, replacing everything on the clipboard. A browser may refuse
-    /// bytes that are not a PNG with a <see cref="BrowserException"/>.</summary>
+    /// bytes that are not a PNG, with a <see cref="BrowserException"/> or, in WebKit, a
+    /// <see cref="System.UnauthorizedAccessException"/>.</summary>
     Task SetImageAsync(byte[] png, CancellationToken cancellationToken = default);
 
     /// <summary>Reads HTML; <see langword="null"/> when the clipboard holds none. Browsers may sanitize what they

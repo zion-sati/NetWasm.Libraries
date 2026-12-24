@@ -165,8 +165,9 @@ string message = await CopyLinkAsync(Clipboard.Default, "https://example.com/");
   included.
 - **What you read may differ from what was written.** Browsers may sanitize HTML or wrap it in a document, and may
   re-encode images. Clipboard HTML can come from any app: treat it as untrusted input before showing it.
-- **Errors.** Bytes that are not a PNG may be refused with a `BrowserException`. A `CancellationToken` is checked before
-  a call starts; it does not stop a call that is waiting for the user.
+- **Errors.** Bytes that are not a PNG may be refused: Chromium and Firefox throw a `BrowserException`, Safari an
+  `UnauthorizedAccessException`. A `CancellationToken` is checked before a call starts; it does not stop a call that is
+  waiting for the user.
 
 `FakeClipboard` in NetWasm.Browser.Testing stands in for `Clipboard.Default` in unit tests.
 
