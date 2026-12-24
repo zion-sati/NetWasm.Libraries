@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.DependencyInjection;
+using NetWasm.Extensions.Generators;
 using NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.Generated.GeneratedActivationRegistrationExtensions;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions;
@@ -250,12 +251,12 @@ public sealed class DI01DTests
         var clockService = input.GetTypeByMetadataName("Fixture.IClock")!;
         var clock = input.GetTypeByMetadataName("Fixture.Clock")!;
         var adapter = new RegistrationSyntaxAdapter();
-        var clockModel = GeneratorComposition.CreateActivationModelBuilder().Build(
+        var clockModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             adapter.Read(new RegistrationSyntaxInput(clockService, clock, null, "Singleton")));
-        var consumerModel = GeneratorComposition.CreateActivationModelBuilder().Build(
+        var consumerModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             adapter.Read(new RegistrationSyntaxInput(service, service, null, "Transient")));
-        var clockSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(clockModel);
-        var consumerSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(consumerModel);
+        var clockSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(clockModel);
+        var consumerSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(consumerModel);
         Assert.Contains("ServiceKeyLookupMode.ExplicitKey", consumerSource, StringComparison.Ordinal);
         Assert.Contains("serviceKey: \"blue\"", consumerSource, StringComparison.Ordinal);
 
@@ -305,7 +306,7 @@ public sealed class DI01DTests
         var sequence = new GeneratedSequenceModel(
             "global::System.Collections.Generic.IEnumerable<global::Fixture.IClock>",
             "global::Fixture.IClock");
-        var manifestSource = GeneratorComposition.CreateActivationManifestEmitter().Emit(
+        var manifestSource = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn).Emit(
             Array.Empty<ActivationModel>(), new[] { valueSequence, genericSequence, sequence });
         var generated = CreateCompilationNamed("DI01DSequenceGenerated", source, manifestSource);
         using var assemblyStream = new MemoryStream();

@@ -1,5 +1,5 @@
 {
   "schemaVersion": 1,
-  "netwasm": "0.17.0",
-  "tunit": "0.17.0"
+  "netwasm": "0.18.0",
+  "tunit": "0.18.0"
 }

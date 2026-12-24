@@ -7,12 +7,13 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using Microsoft.CodeAnalysis;
+using NetWasm.Extensions.Generators;
 
 namespace Microsoft.Extensions.Logging.Generators
 {
     public partial class LoggerMessageGenerator
     {
-        internal sealed class Emitter(Compilation compilation)
+        internal sealed class Emitter(Compilation compilation, LibraryFamily family)
         {
             // The maximum arity of LoggerMessage.Define.
             private const int MaxLoggerMessageDefineArguments = 6;
@@ -38,6 +39,7 @@ namespace Microsoft.Extensions.Logging.Generators
                               m.Parameters[0].Type.Name == "IFormatProvider" &&
                               m.Parameters[1].RefKind == RefKind.Ref);
 
+            private readonly string _logging = "global::" + family.RootNamespace + ".Logging";
             private readonly StringBuilder _builder = new StringBuilder(DefaultStringBuilderCapacity);
             private bool _needEnumerationHelper;
 
@@ -397,16 +399,16 @@ namespace {lc.Namespace}
                 {
                     _builder.Append($@"
         {nestedIndentation}[{s_generatedCodeAttribute}]
-        {nestedIndentation}private static readonly global::System.Action<global::Microsoft.Extensions.Logging.ILogger, ");
+        {nestedIndentation}private static readonly global::System.Action<{_logging}.ILogger, ");
 
                     GenDefineTypes(lm, brackets: false);
 
                     _builder.Append($@"global::System.Exception?> __{lm.UniqueName}Callback =
-            {nestedIndentation}global::Microsoft.Extensions.Logging.LoggerMessage.Define");
+            {nestedIndentation}{_logging}.LoggerMessage.Define");
 
                     GenDefineTypes(lm, brackets: true);
 
-                    _builder.Append(@$"({level}, new global::Microsoft.Extensions.Logging.EventId({lm.EventId}, {eventName}), ""{ConvertEndOfLineAndQuotationCharactersToEscapeForm(lm.Message)}"", new global::Microsoft.Extensions.Logging.LogDefineOptions() {{ SkipEnabledCheck = true }});
+                    _builder.Append(@$"({level}, new {_logging}.EventId({lm.EventId}, {eventName}), ""{ConvertEndOfLineAndQuotationCharactersToEscapeForm(lm.Message)}"", new {_logging}.LogDefineOptions() {{ SkipEnabledCheck = true }});
 ");
                 }
 
@@ -441,7 +443,7 @@ namespace {lc.Namespace}
                     _builder.Append($@"
             {nestedIndentation}{enabledCheckIndentation}{logger}.Log(
                 {nestedIndentation}{enabledCheckIndentation}{level},
-                {nestedIndentation}{enabledCheckIndentation}new global::Microsoft.Extensions.Logging.EventId({lm.EventId}, {eventName}),
+                {nestedIndentation}{enabledCheckIndentation}new {_logging}.EventId({lm.EventId}, {eventName}),
                 {nestedIndentation}{enabledCheckIndentation}");
                 GenHolder(lm);
                 _builder.Append($@",
@@ -486,7 +488,7 @@ namespace {lc.Namespace}
                     return logger;
                 }
 
-                static string GetLogLevel(LoggerMethod lm)
+                string GetLogLevel(LoggerMethod lm)
                 {
                     string level = string.Empty;
 
@@ -505,14 +507,14 @@ namespace {lc.Namespace}
                     {
                         level = lm.Level switch
                         {
-                            0 => "global::Microsoft.Extensions.Logging.LogLevel.Trace",
-                            1 => "global::Microsoft.Extensions.Logging.LogLevel.Debug",
-                            2 => "global::Microsoft.Extensions.Logging.LogLevel.Information",
-                            3 => "global::Microsoft.Extensions.Logging.LogLevel.Warning",
-                            4 => "global::Microsoft.Extensions.Logging.LogLevel.Error",
-                            5 => "global::Microsoft.Extensions.Logging.LogLevel.Critical",
-                            6 => "global::Microsoft.Extensions.Logging.LogLevel.None",
-                            _ => $"(global::Microsoft.Extensions.Logging.LogLevel){lm.Level}",
+                            0 => _logging + ".LogLevel.Trace",
+                            1 => _logging + ".LogLevel.Debug",
+                            2 => _logging + ".LogLevel.Information",
+                            3 => _logging + ".LogLevel.Warning",
+                            4 => _logging + ".LogLevel.Error",
+                            5 => _logging + ".LogLevel.Critical",
+                            6 => _logging + ".LogLevel.None",
+                            _ => $"({_logging}.LogLevel){lm.Level}",
                         };
                     }
 

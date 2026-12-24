@@ -6,32 +6,9 @@ using System.Collections.Generic;
 
 namespace Microsoft.Extensions.DependencyInjection.ServiceLookup;
 
-internal sealed class CallSiteRuntimeResolver : CallSiteVisitor<ServiceProviderEngineScope, object?>
+internal sealed partial class CallSiteRuntimeResolver : CallSiteVisitor<ServiceProviderEngineScope, object?>
 {
     internal static readonly CallSiteRuntimeResolver Instance = new();
-
-    internal object? Resolve(ServiceCallSite callSite, ServiceProviderEngineScope scope)
-    {
-        var targetScope = callSite.Cache.Location == CallSiteResultCacheLocation.Root ? scope.Root : scope;
-        if (callSite.Cache.Location is CallSiteResultCacheLocation.Root or CallSiteResultCacheLocation.Scope &&
-            targetScope.TryGetResolved(callSite.Cache.Key, out var cached))
-        {
-            return cached;
-        }
-
-        var value = Visit(callSite, scope);
-        if (callSite.Cache.Location is CallSiteResultCacheLocation.Root or CallSiteResultCacheLocation.Scope)
-        {
-            targetScope.SetResolved(callSite.Cache.Key, value);
-        }
-
-        if (value is not null && callSite.Cache.Location is not CallSiteResultCacheLocation.None)
-        {
-            targetScope.CaptureDisposable(value);
-        }
-
-        return value;
-    }
 
     internal object? ResolveGenerated(ConstructorCallSite callSite, ServiceProviderEngineScope scope, IReadOnlyList<object?> supplied)
     {

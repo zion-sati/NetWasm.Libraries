@@ -30,10 +30,3 @@ namespace NetWasm.Microsoft.Extensions.DependencyInjection.Generator
             value.Replace("\r\n", "\n").Replace("\r", "\n");
     }
 }
-
-namespace System.Runtime.CompilerServices
-{
-    internal static class IsExternalInit
-    {
-    }
-}

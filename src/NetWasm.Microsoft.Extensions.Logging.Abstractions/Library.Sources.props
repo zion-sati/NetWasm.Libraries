@@ -1,0 +1,12 @@
+<Project>
+  <!-- The library's sources, once, for both packages built from them: this directory's, under upstream's names, and its
+       mirror, under NetWasm.Extensions.* (see MirrorLibrary.props). -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AssemblyInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/Logging/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TypeNameHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ValueStringBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DebuggerDisplayFormatting.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)NullScope.cs" />
+  </ItemGroup>
+</Project>

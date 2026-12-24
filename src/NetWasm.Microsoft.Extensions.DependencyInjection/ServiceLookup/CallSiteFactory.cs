@@ -11,11 +11,10 @@ namespace Microsoft.Extensions.DependencyInjection.ServiceLookup;
 /// Builds and caches the upstream-shaped call-site graph from an immutable descriptor snapshot.
 /// Constructor selection is supplied by generated activation metadata.
 /// </summary>
-internal sealed class CallSiteFactory : IServiceProviderIsService
+internal sealed partial class CallSiteFactory : IServiceProviderIsService
 {
     private readonly ServiceDescriptor[] _descriptors;
     private readonly Dictionary<ServiceIdentifier, ServiceDescriptorCacheItem> _descriptorLookup = new();
-    private readonly Dictionary<ServiceCacheKey, ServiceCallSite> _callSiteCache = new();
     private readonly Dictionary<(Type ImplementationType, object? ServiceKey), ServiceDescriptor> _implementationLookup = new();
     private readonly Dictionary<Type, HashSet<Type>> _assignabilityLookup = new();
     private readonly IReadOnlyDictionary<(Type ServiceType, Type ImplementationType, object? ServiceKey), GeneratedActivationDescriptor>

@@ -19,6 +19,12 @@
     <NetWasmMicrosoftExtensionsHostingPackageVersion>0.4.2</NetWasmMicrosoftExtensionsHostingPackageVersion>
     <NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingConfigurationPackageVersion>
     <NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>0.4.2</NetWasmMicrosoftExtensionsLoggingDebugPackageVersion>
+    <!-- The mirror families: the ports above under NetWasm.Extensions.*, for NetWasm and .NET. -->
+    <NetWasmExtensionsDependencyInjectionAbstractionsPackageVersion>0.4.2</NetWasmExtensionsDependencyInjectionAbstractionsPackageVersion>
+    <NetWasmExtensionsDependencyInjectionPackageVersion>0.4.2</NetWasmExtensionsDependencyInjectionPackageVersion>
+    <NetWasmExtensionsOptionsPackageVersion>0.4.2</NetWasmExtensionsOptionsPackageVersion>
+    <NetWasmExtensionsLoggingAbstractionsPackageVersion>0.4.2</NetWasmExtensionsLoggingAbstractionsPackageVersion>
+    <NetWasmExtensionsLoggingPackageVersion>0.4.2</NetWasmExtensionsLoggingPackageVersion>
     <!-- NetWasm-authored packages. -->
     <NetWasmBrowserPackageVersion>0.4.2</NetWasmBrowserPackageVersion>
     <NetWasmBrowserTestingPackageVersion>0.4.2</NetWasmBrowserTestingPackageVersion>
@@ -27,6 +33,6 @@
     <MicrosoftExtensionsPackageVersion>11.0.0</MicrosoftExtensionsPackageVersion>
 
     <!-- Test-only dependency. TUnit remains outside the production package DAG. -->
-    <NetWasmTUnitPackageVersion>0.17.0</NetWasmTUnitPackageVersion>
+    <NetWasmTUnitPackageVersion>0.18.0</NetWasmTUnitPackageVersion>
   </PropertyGroup>
 </Project>

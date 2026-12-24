@@ -35,6 +35,15 @@ under the upstream declaring-type identity. The six non-extension forwarding
 methods on `ServiceProviderServiceExtensions` are a NetWasm compatibility shim
 for its 0.4.1 API; they are not additional upstream extension methods.
 
+The `NetWasm.Extensions.*` packages (`src/NetWasm.Extensions.*`) hold no source of
+their own: they compile the ports' files with the namespaces
+`Microsoft.Extensions.{DependencyInjection,Internal,Logging,Options}` renamed to
+`NetWasm.Extensions.*`, so everything above applies to them. Their .NET build
+compiles the container's `ThreadSafe` files in place of `SingleThread`; those
+follow upstream's locking in `CallSiteRuntimeResolver` and
+`ServiceProviderEngineScope`. They are not strong-named, because they stand in
+for no upstream assembly.
+
 ## NetWasm-authored packages
 
 `NetWasm.Browser` (`src/NetWasm.Browser`) and its test fakes,

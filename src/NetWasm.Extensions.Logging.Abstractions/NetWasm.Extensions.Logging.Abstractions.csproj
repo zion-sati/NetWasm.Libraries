@@ -1,0 +1,16 @@
+<Project Sdk="NetWasm.Sdk">
+  <Import Project="../MirrorLibrary.props" />
+  <PropertyGroup>
+    <PackageId>NetWasm.Extensions.Logging.Abstractions</PackageId>
+    <Version>$(NetWasmExtensionsLoggingAbstractionsPackageVersion)</Version>
+    <PackageVersion>$(NetWasmExtensionsLoggingAbstractionsPackageVersion)</PackageVersion>
+    <Description>Logging contracts for NetWasm and .NET, with the LoggerMessage source generator: the NetWasm port of Microsoft.Extensions.Logging.Abstractions under its own names.</Description>
+    <PackageTags>netwasm;extensions;logging;abstractions</PackageTags>
+    <MirrorPackagedGenerator>../../tools/NetWasm.Microsoft.Extensions.Logging.Generator/NetWasm.Microsoft.Extensions.Logging.Generator.csproj</MirrorPackagedGenerator>
+  </PropertyGroup>
+  <Import Project="../NetWasm.Microsoft.Extensions.Logging.Abstractions/Library.Sources.props" />
+  <ItemGroup>
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj" />
+  </ItemGroup>
+  <Import Project="../MirrorLibrary.targets" />
+</Project>

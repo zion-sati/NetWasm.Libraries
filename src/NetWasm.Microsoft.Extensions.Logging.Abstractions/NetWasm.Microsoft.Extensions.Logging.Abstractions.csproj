@@ -25,13 +25,8 @@
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);NetWasmCollectLoggingGeneratorAsset</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
+  <Import Project="Library.Sources.props" />
   <ItemGroup>
-    <Compile Include="AssemblyInfo.cs" />
-    <Compile Include="Microsoft/Extensions/Logging/*.cs" />
-    <Compile Include="TypeNameHelper.cs" />
-    <Compile Include="ValueStringBuilder.cs" />
-    <Compile Include="DebuggerDisplayFormatting.cs" />
-    <Compile Include="NullScope.cs" />
     <ProjectReference Include="$(NetWasmLoggingGeneratorProject)"
                       ReferenceOutputAssembly="false"
                       PrivateAssets="all"

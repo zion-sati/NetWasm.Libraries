@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 using Microsoft.CodeAnalysis;
+using NetWasm.Extensions.Generators;
 
 namespace NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 
@@ -78,7 +79,7 @@ public sealed class GeneratedActivationSourceResult
 
 /// <summary>
 /// Development-host entry point for deterministic DI activation source generation.
-/// The runtime package consumes only the emitted source and manifest.
+/// The runtime package consumes only the emitted source and manifest. It writes for the drop-in family.
 /// </summary>
 public sealed class GeneratedActivationSourceGenerator
 {
@@ -88,8 +89,8 @@ public sealed class GeneratedActivationSourceGenerator
 
     public GeneratedActivationSourceGenerator()
         : this(
-            GeneratorComposition.CreateActivationSourcePipeline(),
-            GeneratorComposition.CreateOpenGenericActivationClosurePlanner(),
+            GeneratorComposition.CreateActivationSourcePipeline(LibraryFamily.DropIn),
+            GeneratorComposition.CreateOpenGenericActivationClosurePlanner(LibraryFamily.DropIn),
             GeneratorComposition.CreateActivationClosureValidator())
     {
     }
@@ -97,7 +98,7 @@ public sealed class GeneratedActivationSourceGenerator
     internal GeneratedActivationSourceGenerator(IGeneratedActivationSourcePipeline pipeline)
         : this(
             pipeline,
-            GeneratorComposition.CreateOpenGenericActivationClosurePlanner(),
+            GeneratorComposition.CreateOpenGenericActivationClosurePlanner(LibraryFamily.DropIn),
             GeneratorComposition.CreateActivationClosureValidator())
     {
     }

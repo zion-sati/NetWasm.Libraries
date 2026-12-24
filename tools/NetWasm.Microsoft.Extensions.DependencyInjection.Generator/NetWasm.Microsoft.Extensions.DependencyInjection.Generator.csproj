@@ -19,6 +19,7 @@
     <InternalsVisibleTo Include="NetWasm.Microsoft.Extensions.DependencyInjection.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../LibraryFamilies/*.cs" LinkBase="LibraryFamilies" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
   </ItemGroup>
 </Project>

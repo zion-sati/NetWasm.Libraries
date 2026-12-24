@@ -10,6 +10,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.DependencyInjection;
+using NetWasm.Extensions.Generators;
 using NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.Generated.GeneratedActivationRegistrationExtensions;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions;
@@ -58,6 +59,7 @@ public sealed class CapabilityContractTests
 
         var substituteFormatter = new RecordingFormatter();
         IActivationModelBuilder modelBuilder = new ActivationModelBuilder(
+            new DependencyInjectionNames(LibraryFamily.DropIn),
             new SubstituteConstructorSelector(selection),
             substituteFormatter);
         var model = modelBuilder.Build(facts);
@@ -68,11 +70,11 @@ public sealed class CapabilityContractTests
             model,
             new[] { new GeneratedCallSiteParameter("global::System.String", true, "\"from-call-site\"") });
         var recordingCallSiteBuilder = new RecordingCallSiteBuilder(emittedCallSite);
-        IActivationSourceEmitter sourceEmitter = new ActivationSourceEmitter(recordingCallSiteBuilder);
+        IActivationSourceEmitter sourceEmitter = new ActivationSourceEmitter(new DependencyInjectionNames(LibraryFamily.DropIn), recordingCallSiteBuilder);
         var sequenceEmitter = new RecordingSequenceSourceEmitter();
         var recordingLocator = new RecordingDescriptorLocator(model);
         IActivationDescriptorLocator locator = recordingLocator;
-        IActivationManifestEmitter manifestEmitter = new ActivationManifestEmitter(locator, sequenceEmitter);
+        IActivationManifestEmitter manifestEmitter = new ActivationManifestEmitter(new DependencyInjectionNames(LibraryFamily.DropIn), locator, sequenceEmitter);
         var emittedSource = sourceEmitter.Emit(model);
         Assert.Contains("new global::Fixture.Product(", emittedSource, StringComparison.Ordinal);
         Assert.Contains("defaultValue: \"from-call-site\"", emittedSource, StringComparison.Ordinal);

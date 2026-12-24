@@ -11,8 +11,15 @@ internal interface IGeneratedCatalogRegistrationEmitter
 /// <summary>Emits the ordinary module initializer that publishes one immutable assembly catalog.</summary>
 internal sealed class GeneratedCatalogRegistrationEmitter : IGeneratedCatalogRegistrationEmitter
 {
+    private readonly DependencyInjectionNames _names;
+
+    internal GeneratedCatalogRegistrationEmitter(DependencyInjectionNames names)
+    {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
+    }
+
     public string Emit() =>
-        """
+        $$"""
         #nullable enable
         namespace Generated;
         internal static class NetWasmGeneratedActivationCatalogRegistration
@@ -20,7 +27,7 @@ internal sealed class GeneratedCatalogRegistrationEmitter : IGeneratedCatalogReg
             [global::System.Runtime.CompilerServices.ModuleInitializer]
             internal static void Register()
             {
-                global::Microsoft.Extensions.DependencyInjection.Generated.GeneratedActivationRegistry.Register(
+                {{_names.ActivationRegistryExpression}}.Register(
                     GeneratedActivationManifestSource.Manifest);
             }
         }

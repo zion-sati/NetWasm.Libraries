@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup>
+    <!-- Every namespace that has a mirror, in one list: a family moves together. -->
+    <MirroredNamespace Include="DependencyInjection;Internal;Logging;Options" />
+    <!-- Microsoft's own packages, which run on NetWasm unchanged and have no mirror. -->
+    <MicrosoftNamespace Include="Primitives" />
+  </ItemGroup>
+</Project>

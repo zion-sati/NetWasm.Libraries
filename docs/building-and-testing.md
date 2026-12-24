@@ -25,6 +25,19 @@ Set `NETWASM_LIBRARIES_TEST_SHARD=<index>/<count>` to run one part of the suite:
 `2/3` runs every third test project starting with the second. CI runs the three
 shards on linux-x64.
 
+## Mirrored libraries (NetWasm.Extensions.*)
+
+The projects in `src/NetWasm.Extensions.*` hold no library source. Each imports
+the `Library.Sources.props` of the port it mirrors, and `src/MirrorSources.targets`
+writes a copy of every listed file into `obj/`, with the namespaces in
+`src/MirrorNames.props` renamed. Compiler errors and debugging point at the
+original file. A Microsoft name with no mirror stops the build (NWMR001).
+
+Add a file to a port in its `Library.Sources.props`, so that both packages get
+it. `tests/NetWasm.Extensions.Tests` runs the ports' own suites against the
+mirrors on .NET and on NetWasm, and runs its registration tests against
+Microsoft's packages too, which must give the same results.
+
 ## Browser tests (NetWasm.Browser)
 
 `NetWasm.Browser` calls browser APIs, so its tests run in real browsers. Install

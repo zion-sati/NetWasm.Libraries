@@ -8,10 +8,12 @@ namespace NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 
 internal sealed class ActivationSourceEmitter : IActivationSourceEmitter
 {
+    private readonly DependencyInjectionNames _names;
     private readonly IGeneratedCallSiteBuilder _callSiteBuilder;
 
-    internal ActivationSourceEmitter(IGeneratedCallSiteBuilder callSiteBuilder)
+    internal ActivationSourceEmitter(DependencyInjectionNames names, IGeneratedCallSiteBuilder callSiteBuilder)
     {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
         _callSiteBuilder = callSiteBuilder ?? throw new ArgumentNullException(nameof(callSiteBuilder));
     }
 
@@ -24,8 +26,8 @@ internal sealed class ActivationSourceEmitter : IActivationSourceEmitter
         var builder = new StringBuilder();
         builder.AppendLine("#nullable enable");
         builder.AppendLine("using System;");
-        builder.AppendLine("using Microsoft.Extensions.DependencyInjection;");
-        builder.AppendLine("using Microsoft.Extensions.DependencyInjection.Generated;");
+        builder.Append("using ").Append(_names.Namespace).AppendLine(";");
+        builder.Append("using ").Append(_names.Namespace).AppendLine(".Generated;");
         builder.Append("namespace ").Append(facts.NamespaceName).AppendLine(";");
         builder.Append(facts.IsOpenGenericTemplate ? "public" : "internal")
             .Append(" static class ")

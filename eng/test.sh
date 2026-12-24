@@ -105,6 +105,8 @@ tunit_test_projects=(
   tests/NetWasm.Microsoft.Extensions.Logging.Tests/NetWasm.Microsoft.Extensions.Logging.Tests.csproj
   tests/NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions.CompatibilityTests/NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions.CompatibilityTests.csproj
   tests/NetWasm.Microsoft.Extensions.DependencyInjection.CompatibilityTests/NetWasm.Microsoft.Extensions.DependencyInjection.CompatibilityTests.csproj
+  tests/NetWasm.Extensions.DependencyInjection.Abstractions.Tests/NetWasm.Extensions.DependencyInjection.Abstractions.Tests.csproj
+  tests/NetWasm.Extensions.Tests/NetWasm.Extensions.Tests.csproj
 )
 
 # NETWASM_LIBRARIES_TEST_SHARD=<index>/<count> runs every count-th project from

@@ -27,7 +27,7 @@ public sealed partial class LoggingTests
         var filters = new LoggerFilterOptions { MinLevel = LogLevel.Trace };
         filters.AddFilter<ConsoleLoggerProvider>(null, LogLevel.Information);
         using var factory = new LoggerFactory(new[] { provider }, new StaticOptionsMonitor<LoggerFilterOptions>(filters),
-            Options.Create(new LoggerFactoryOptions
+            global::Microsoft.Extensions.Options.Options.Create(new LoggerFactoryOptions
             {
                 ActivityTrackingOptions = ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId,
             }));

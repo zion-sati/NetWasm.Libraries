@@ -23,11 +23,8 @@
     <PublishRepositoryUrl Condition="'$(NetWasmPortedLibrariesRepositoryUrl)' != ''">true</PublishRepositoryUrl>
   </PropertyGroup>
 
+  <Import Project="Library.Sources.props" />
   <ItemGroup>
-    <Compile Include="AssemblyInfo.cs" />
-    <Compile Include="Microsoft/Extensions/Logging/**/*.cs" />
-    <Compile Include="ProviderAliasUtilities.cs" />
-    <Compile Include="TypeNameHelper.cs" />
     <PackageReference Include="NetWasm.Microsoft.Extensions.Logging.Abstractions"
                       Version="$(NetWasmLoggingAbstractionsPackageVersion)" />
     <PackageReference Include="NetWasm.Microsoft.Extensions.Options"

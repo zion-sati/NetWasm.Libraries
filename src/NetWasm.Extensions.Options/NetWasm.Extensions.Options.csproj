@@ -1,0 +1,19 @@
+<Project Sdk="NetWasm.Sdk">
+  <Import Project="../MirrorLibrary.props" />
+  <PropertyGroup>
+    <PackageId>NetWasm.Extensions.Options</PackageId>
+    <Version>$(NetWasmExtensionsOptionsPackageVersion)</Version>
+    <PackageVersion>$(NetWasmExtensionsOptionsPackageVersion)</PackageVersion>
+    <Description>Options for NetWasm and .NET: the NetWasm port of Microsoft.Extensions.Options under its own names.</Description>
+    <PackageTags>netwasm;extensions;options</PackageTags>
+    <MirrorUsesActivationGenerator>true</MirrorUsesActivationGenerator>
+  </PropertyGroup>
+  <Import Project="../NetWasm.Microsoft.Extensions.Options/Library.Sources.props" />
+  <ItemGroup>
+    <Compile Include="OptionsFactory.Trimming.cs" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Microsoft.Extensions.Primitives" Version="$(MicrosoftExtensionsPackageVersion)" />
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+  <Import Project="../MirrorLibrary.targets" />
+</Project>

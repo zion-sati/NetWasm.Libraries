@@ -24,18 +24,10 @@
     <NetWasmDependencyInjectionGeneratorProject>../../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj</NetWasmDependencyInjectionGeneratorProject>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);NetWasmCollectDependencyInjectionGeneratorAsset</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
+  <Import Project="Library.Sources.props" />
   <ItemGroup>
-    <Compile Include="SR.cs" />
-    <Compile Include="TypeNameHelper.cs" />
-    <Compile Include="Generated/GeneratedActivationDescriptor.cs" />
-    <Compile Include="Generated/GeneratedActivationRegistry.cs" />
-    <Compile Include="Generated/GeneratedServiceDescriptor.cs" />
-    <Compile Include="Generated/GeneratedActivationRegistrationExtensions.cs" />
-    <Compile Include="ServiceProviderOptions.cs" />
-    <Compile Include="ServiceProvider.cs" />
-    <Compile Include="ServiceCollectionContainerBuilderExtensions.cs" />
-    <Compile Include="DefaultServiceProviderFactory.cs" />
-    <Compile Include="ServiceLookup/*.cs" />
+    <!-- NetWasm runs one thread; the mirror's desktop build compiles ThreadSafe/ instead. -->
+    <Compile Include="SingleThread/*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions"

@@ -17,6 +17,11 @@
     <Project Path="src/NetWasm.Microsoft.Extensions.Logging.Debug/NetWasm.Microsoft.Extensions.Logging.Debug.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Hosting.Abstractions/NetWasm.Microsoft.Extensions.Hosting.Abstractions.csproj" />
     <Project Path="src/NetWasm.Microsoft.Extensions.Hosting/NetWasm.Microsoft.Extensions.Hosting.csproj" />
+    <Project Path="src/NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj" />
+    <Project Path="src/NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj" />
+    <Project Path="src/NetWasm.Extensions.Options/NetWasm.Extensions.Options.csproj" />
+    <Project Path="src/NetWasm.Extensions.Logging.Abstractions/NetWasm.Extensions.Logging.Abstractions.csproj" />
+    <Project Path="src/NetWasm.Extensions.Logging/NetWasm.Extensions.Logging.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/NetWasm.Browser.Json.Generator/NetWasm.Browser.Json.Generator.csproj" />
@@ -36,5 +41,9 @@
     <Project Path="tests/NetWasm.Microsoft.Extensions.DependencyInjection.StockCompiledLibrary/NetWasm.Microsoft.Extensions.DependencyInjection.StockCompiledLibrary.csproj" />
     <Project Path="tests/NetWasm.Microsoft.Extensions.DependencyInjection.Target/NetWasm.Microsoft.Extensions.DependencyInjection.Target.csproj" />
     <Project Path="tests/NetWasm.Microsoft.Extensions.DependencyInjection.Tests/NetWasm.Microsoft.Extensions.DependencyInjection.Tests.csproj" />
+    <Project Path="tests/NetWasm.Extensions.DependencyInjection.Abstractions.Tests/NetWasm.Extensions.DependencyInjection.Abstractions.Tests.csproj" />
+    <Project Path="tests/NetWasm.Extensions.Tests/NetWasm.Extensions.Tests.csproj" />
+    <Project Path="tests/NetWasm.Extensions.RegisteringLibrary/NetWasm.Extensions.RegisteringLibrary.csproj" />
+    <Project Path="tests/NetWasm.Extensions.StockCompiledLibrary/NetWasm.Extensions.StockCompiledLibrary.csproj" />
   </Folder>
 </Solution>
