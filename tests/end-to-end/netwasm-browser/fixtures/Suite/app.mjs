@@ -35,6 +35,10 @@ try {
         try { window.__clipboard = await window.__app.clipboardStep(step, text); } catch (e) { window.__clipboard = "threw: " + String(e?.message ?? e); }
       });
       document.body.append(button);
+      document.addEventListener("paste", async e => {
+        e.preventDefault();
+        try { window.__pasted = await window.__app.pasted(e.clipboardData); } catch (x) { window.__pasted = "threw: " + String(x?.message ?? x); }
+      });
     }
     window.__ready = true;
   } else {

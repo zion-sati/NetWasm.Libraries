@@ -52,6 +52,27 @@ export default async function (page, ctx) {
   const bad = await run("writeImage", "AQID");
   check("not a PNG", bad, ctx.browserName === "chromium" ? /^error:\w+$/.test(bad) : /^(ok|denied|error:\w+)$/.test(bad));
 
+  // Files arrive with the paste event. A script cannot put a PDF on the clipboard, so here the event is made by hand.
+  const pasted = () => page.waitForFunction(() => window.__pasted !== undefined, null, { timeout: 15000 })
+    .then(() => page.evaluate(() => window.__pasted), () => "no paste event");
+  await page.evaluate(() => {
+    window.__pasted = undefined;
+    const data = new DataTransfer();
+    data.items.add(new File(["%PDF-1.7"], "report.pdf", { type: "application/pdf" }));
+    document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  const pdf = await pasted();
+  check("pasted PDF", pdf, pdf === "report.pdf|application/pdf|JVBERi0xLjc=;");
+
+  // And a real one: an image on the clipboard, pasted with the keyboard, arrives as a PNG file. WebKit may refuse the write.
+  if (ctx.browserName !== "webkit") {
+    await run("writeImage", PNG);
+    await page.evaluate(() => { window.__pasted = undefined; });
+    await page.keyboard.press("ControlOrMeta+V");
+    const image = await pasted();
+    check("pasted image", image.slice(0, 60), /^[^|;]+\|image\/png\|iVBORw0KGgo[^;]+;$/.test(image));
+  }
+
   if (ctx.browserName === "chromium") {
     await page.context().clearPermissions();
     const denied = await run("read");

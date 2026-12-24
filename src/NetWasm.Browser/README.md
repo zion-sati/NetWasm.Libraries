@@ -105,7 +105,8 @@ await using Stream? output = await FileSaver.OpenWriteAsync("big.bin");   // chu
 ```
 
 Picking and the save dialog need a user gesture: call them from a click handler (awaits of a second or two in
-between are fine). Files dropped on the page: `BrowserFiles.FromDataTransfer(event.dataTransfer)`.
+between are fine). Files dropped on the page: `BrowserFiles.FromDataTransfer(event.dataTransfer)`; files pasted into it:
+see [Pasting files](#pasting-files).
 To process a file in a worker, share it and pass the token, a string, to a worker operation; the browser copies the
 file into the worker without reading it:
 
@@ -168,6 +169,40 @@ string message = await CopyLinkAsync(Clipboard.Default, "https://example.com/");
   a call starts; it does not stop a call that is waiting for the user.
 
 `FakeClipboard` in NetWasm.Browser.Testing stands in for `Clipboard.Default` in unit tests.
+
+### Pasting files
+
+`Clipboard` handles text, HTML and PNG images, the types every browser reads and writes. A PDF or any other file the user
+copied in a file manager arrives with the page's `paste` event instead, with its name and type, and without a prompt.
+Pass the event's data to C#:
+
+```js
+document.addEventListener("paste", event => app.pasted(event.clipboardData));
+```
+
+```csharp
+[JSExport("pasted")]
+public static async Task PastedAsync(JSObject clipboardData)
+{
+    // Before any await: the browser empties the data when the event ends. The files themselves stay readable.
+    IReadOnlyList<BrowserFile> files = BrowserFiles.FromDataTransfer(clipboardData);
+    foreach (BrowserFile file in files)
+    {
+        using (file)
+        {
+            if (file.ContentType == "application/pdf")
+            {
+                byte[] pdf = await file.ReadAllBytesAsync();
+                Console.WriteLine($"{file.Name}: {pdf.Length} bytes");
+            }
+        }
+    }
+}
+```
+
+The type is the browser's guess, usually from the file's extension, so check the content before relying on it. A pasted
+screenshot arrives the same way, as a PNG file. A page cannot put a PDF or another file on the clipboard for other apps;
+offer it with `FileSaver` instead.
 
 ## Storage
 
