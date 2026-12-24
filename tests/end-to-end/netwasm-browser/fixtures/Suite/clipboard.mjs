@@ -53,13 +53,16 @@ export default async function (page, ctx) {
   check("not a PNG", bad, ctx.browserName === "chromium" ? /^error:\w+$/.test(bad) : /^(ok|denied|error:\w+)$/.test(bad));
 
   // Files arrive with the paste event. A script cannot put a PDF on the clipboard, so here the event is made by hand.
+  // Its data is set afterwards, because Firefox leaves out files given to the constructor.
   const pasted = () => page.waitForFunction(() => window.__pasted !== undefined, null, { timeout: 15000 })
     .then(() => page.evaluate(() => window.__pasted), () => "no paste event");
   await page.evaluate(() => {
     window.__pasted = undefined;
     const data = new DataTransfer();
     data.items.add(new File(["%PDF-1.7"], "report.pdf", { type: "application/pdf" }));
-    document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
+    document.body.dispatchEvent(event);
   });
   const pdf = await pasted();
   check("pasted PDF", pdf, pdf === "report.pdf|application/pdf|JVBERi0xLjc=;");
