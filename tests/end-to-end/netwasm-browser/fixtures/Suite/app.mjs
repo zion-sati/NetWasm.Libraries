@@ -29,7 +29,11 @@ try {
       const button = document.createElement("button");
       button.id = "copy";
       button.textContent = "copy";
-      button.addEventListener("click", async () => { window.__clipboard = await window.__app.clipboardRoundTrip("from C#"); });
+      // Playwright sets the step to run, clicks, and waits for the result.
+      button.addEventListener("click", async () => {
+        const [step, text] = window.__step;
+        try { window.__clipboard = await window.__app.clipboardStep(step, text); } catch (e) { window.__clipboard = "threw: " + String(e?.message ?? e); }
+      });
       document.body.append(button);
     }
     window.__ready = true;

@@ -129,7 +129,9 @@ string? html = await Clipboard.GetHtmlAsync();     // null when the clipboard ho
 byte[]? png = await Clipboard.GetImageAsync();
 ```
 
-The browser may refuse without a user gesture or permission; that throws `UnauthorizedAccessException`.
+The browser may refuse without a user gesture or permission; that throws `UnauthorizedAccessException`. Without its
+second argument, `SetHtmlAsync` gives plain-text targets the HTML itself, tags included. A page that is not on HTTPS or
+localhost has no clipboard: `Clipboard.IsSupported` is false and the calls throw `PlatformNotSupportedException`.
 
 ## Storage
 

@@ -35,13 +35,13 @@ public static partial class Clipboard
     public static Task SetHtmlAsync(string html, string? plainText = null, CancellationToken cancellationToken = default) =>
         Default.SetHtmlAsync(html, plainText, cancellationToken);
 
-    /// <inheritdoc cref="IClipboard.SetImageAsync"/>
     /// <inheritdoc cref="IClipboard.GetHtmlAsync"/>
     public static Task<string?> GetHtmlAsync(CancellationToken cancellationToken = default) => Default.GetHtmlAsync(cancellationToken);
 
     /// <inheritdoc cref="IClipboard.GetImageAsync"/>
     public static Task<byte[]?> GetImageAsync(CancellationToken cancellationToken = default) => Default.GetImageAsync(cancellationToken);
 
+    /// <inheritdoc cref="IClipboard.SetImageAsync"/>
     public static Task SetImageAsync(byte[] png, CancellationToken cancellationToken = default) =>
         Default.SetImageAsync(png, cancellationToken);
 
@@ -102,7 +102,7 @@ public static partial class Clipboard
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsSupported)
             {
-                throw new PlatformNotSupportedException("There is no clipboard here: it is available in pages, not workers.");
+                throw new PlatformNotSupportedException("There is no clipboard here: it is available in pages on HTTPS or localhost, not in workers.");
             }
         }
     }

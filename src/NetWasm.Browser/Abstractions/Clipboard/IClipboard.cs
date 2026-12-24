@@ -10,11 +10,15 @@ namespace NetWasm.Browser;
 /// tests pass a fake.</summary>
 /// <remarks>
 /// Browsers allow clipboard access only from a user gesture, such as a click handler, within a few seconds of it;
-/// otherwise the call throws <see cref="System.UnauthorizedAccessException"/>. Workers have no clipboard.
+/// otherwise the call throws <see cref="System.UnauthorizedAccessException"/>. Workers have no clipboard, and neither
+/// do pages outside a secure context (HTTPS or localhost); there every call throws
+/// <see cref="System.PlatformNotSupportedException"/>.
+/// A cancellation token is checked before a call reaches the browser. A call the browser has started, such as one
+/// waiting for the user's permission, runs to its end.
 /// </remarks>
 public interface IClipboard
 {
-    /// <summary>Whether this realm has a clipboard (pages do, workers do not).</summary>
+    /// <summary>Whether this realm has a clipboard (pages in a secure context do, workers do not).</summary>
     bool IsSupported { get; }
 
     /// <summary>Writes plain text.</summary>
@@ -24,9 +28,14 @@ public interface IClipboard
     Task<string> GetTextAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Writes HTML, with a plain-text alternative for targets that take only text.</summary>
+    /// <param name="html">The HTML.</param>
+    /// <param name="plainText">What a plain-text target pastes. Without it that is <paramref name="html"/> itself, tags
+    /// included.</param>
+    /// <param name="cancellationToken">Checked before the write starts.</param>
     Task SetHtmlAsync(string html, string? plainText = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Writes a PNG image.</summary>
+    /// <summary>Writes a PNG image. A browser may refuse bytes that are not a PNG with a
+    /// <see cref="BrowserException"/>.</summary>
     Task SetImageAsync(byte[] png, CancellationToken cancellationToken = default);
 
     /// <summary>Reads HTML; <see langword="null"/> when the clipboard holds none. Browsers may sanitize what they

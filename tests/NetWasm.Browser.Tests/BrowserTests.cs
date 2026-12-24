@@ -205,6 +205,70 @@ public sealed class FakeTests
     }
 
     [Test]
+    public async Task EachClipboardWriteReplacesEverything()
+    {
+        var clipboard = new FakeClipboard();
+        await clipboard.SetHtmlAsync("<b>x</b>", "x");
+        await clipboard.SetImageAsync(new byte[] { 1, 2 });
+        await Assert.That((await clipboard.GetImageAsync())!.Length).IsEqualTo(2);
+        await Assert.That(await clipboard.GetTextAsync()).IsEqualTo("");
+        await Assert.That(await clipboard.GetHtmlAsync()).IsNull();
+
+        await clipboard.SetHtmlAsync("<i>y</i>");
+        await Assert.That(await clipboard.GetTextAsync()).IsEqualTo("<i>y</i>");
+        await Assert.That(await clipboard.GetImageAsync()).IsNull();
+
+        await clipboard.SetImageAsync(new byte[] { 1 });
+        await clipboard.SetTextAsync("");
+        await Assert.That(await clipboard.GetTextAsync()).IsEqualTo("");
+        await Assert.That(await clipboard.GetHtmlAsync()).IsNull();
+        await Assert.That(await clipboard.GetImageAsync()).IsNull();
+    }
+
+    [Test]
+    public async Task ClipboardImagesAreCopied()
+    {
+        var clipboard = new FakeClipboard();
+        var png = new byte[] { 1, 2 };
+        await clipboard.SetImageAsync(png);
+        png[0] = 9;
+        var read = await clipboard.GetImageAsync();
+        await Assert.That((int)read![0]).IsEqualTo(1);
+        read[1] = 9;
+        await Assert.That((int)(await clipboard.GetImageAsync())![1]).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task ARefusedClipboardCallChangesNothing()
+    {
+        var clipboard = new FakeClipboard { Text = "kept" };
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+
+        // A null argument is reported first, as Clipboard.Default does.
+        clipboard.DenyAccess = true;
+        await Expect.Throws<ArgumentNullException>(() => clipboard.SetTextAsync(null!, cancelled.Token));
+        await Expect.Throws<ArgumentNullException>(() => clipboard.SetHtmlAsync(null!, "x", cancelled.Token));
+        await Expect.Throws<ArgumentNullException>(() => clipboard.SetImageAsync(null!, cancelled.Token));
+        await Expect.Throws<UnauthorizedAccessException>(() => clipboard.GetTextAsync());
+        await Expect.Throws<UnauthorizedAccessException>(() => clipboard.SetHtmlAsync("x"));
+        await Expect.Throws<UnauthorizedAccessException>(() => clipboard.SetImageAsync(new byte[] { 1 }));
+
+        clipboard.DenyAccess = false;
+        await Expect.Throws<OperationCanceledException>(() => clipboard.SetTextAsync("x", cancelled.Token));
+        await Expect.Throws<OperationCanceledException>(() => clipboard.GetHtmlAsync(cancelled.Token));
+
+        clipboard.IsSupported = false;
+        await Expect.Throws<PlatformNotSupportedException>(() => clipboard.SetTextAsync("x"));
+        await Expect.Throws<PlatformNotSupportedException>(() => clipboard.GetImageAsync());
+
+        clipboard.IsSupported = true;
+        await Assert.That(await clipboard.GetTextAsync()).IsEqualTo("kept");
+        await Assert.That(await clipboard.GetHtmlAsync()).IsNull();
+        await Assert.That(await clipboard.GetImageAsync()).IsNull();
+    }
+
+    [Test]
     public async Task ClipboardStorageManagerAndFiles()
     {
         var clipboard = new FakeClipboard();

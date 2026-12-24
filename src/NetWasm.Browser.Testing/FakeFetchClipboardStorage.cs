@@ -72,7 +72,7 @@ public sealed class FakeFetchClient : IFetchClient
     }
 }
 
-/// <summary>An <see cref="IClipboard"/> in memory.</summary>
+/// <summary>An <see cref="IClipboard"/> in memory. As in a browser, each write replaces everything on it.</summary>
 public sealed class FakeClipboard : IClipboard
 {
     /// <inheritdoc/>
@@ -94,9 +94,10 @@ public sealed class FakeClipboard : IClipboard
     /// <inheritdoc/>
     public Task SetTextAsync(string text, CancellationToken cancellationToken = default)
     {
+        if (text is null) throw new ArgumentNullException(nameof(text));
         FakeTurn.Advance();
         Check(cancellationToken);
-        Text = text ?? throw new ArgumentNullException(nameof(text));
+        Text = text;
         Html = null;
         Image = null;
         return Task.CompletedTask;
@@ -113,9 +114,10 @@ public sealed class FakeClipboard : IClipboard
     /// <inheritdoc/>
     public Task SetHtmlAsync(string html, string? plainText = null, CancellationToken cancellationToken = default)
     {
+        if (html is null) throw new ArgumentNullException(nameof(html));
         FakeTurn.Advance();
         Check(cancellationToken);
-        Html = html ?? throw new ArgumentNullException(nameof(html));
+        Html = html;
         Text = plainText ?? html;
         Image = null;
         return Task.CompletedTask;
@@ -134,15 +136,19 @@ public sealed class FakeClipboard : IClipboard
     {
         FakeTurn.Advance();
         Check(cancellationToken);
-        return Task.FromResult(Image);
+        // A copy, as the browser gives: changing it does not change the clipboard.
+        return Task.FromResult((byte[]?)Image?.Clone());
     }
 
     /// <inheritdoc/>
     public Task SetImageAsync(byte[] png, CancellationToken cancellationToken = default)
     {
+        if (png is null) throw new ArgumentNullException(nameof(png));
         FakeTurn.Advance();
         Check(cancellationToken);
-        Image = png ?? throw new ArgumentNullException(nameof(png));
+        Image = (byte[])png.Clone();
+        Text = string.Empty;
+        Html = null;
         return Task.CompletedTask;
     }
 
