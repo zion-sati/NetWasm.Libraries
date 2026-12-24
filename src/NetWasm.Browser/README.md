@@ -204,6 +204,10 @@ The type is the browser's guess, usually from the file's extension, so check the
 screenshot arrives the same way, as a PNG file. A page cannot put a PDF or another file on the clipboard for other apps;
 offer it with `FileSaver` instead.
 
+In a NetWasm.UI app, `OnPasteFiles(files => …)` from its `FileEvents` listens on an element for you. The files it passes
+are NetWasm.UI's own `BrowserFile`, with the name, size, type and date but no way to read the contents: enough to list or
+validate them. To read a pasted file, use the listener above.
+
 ## Storage
 
 ```csharp
