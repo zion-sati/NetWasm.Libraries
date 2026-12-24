@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The clipboard from real clicks: each click handler calls C# for one step. Writes must succeed in every browser
 // (Chromium headless needs the clipboard permission, granted here). Reading back works in Chromium and Firefox; WebKit
-// asks the user to confirm a paste, so there a read may be refused, but a value it does give must be right.
+// asks the user to confirm a paste, so there a read may be refused, but a value it does give must be right. Playwright's
+// WebKit on Windows also refuses to write anything but text, from any page, so only there such a write may be refused.
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const TEXT = "h\u00e9llo \u05e9\u05dc\u05d5\u05dd \u{1F600} <&>";
 
@@ -25,8 +26,9 @@ export default async function (page, ctx) {
   const roundTrip = async (name, step, text, expected) => {
     const write = await run(step, text);
     const read = await run("read");
-    const refused = ctx.browserName === "webkit" && read === "denied";
-    check(name, `${write};${read}`, write === "ok" && (refused || expected(...read.split("|"))));
+    const webkit = ctx.browserName === "webkit";
+    const written = write === "ok" || (webkit && process.platform === "win32" && step !== "writeText" && write === "denied");
+    check(name, `${write};${read}`, written && ((webkit && read === "denied") || expected(...read.split("|"))));
   };
 
   const url = ctx.baseUrl + "index.html?mode=clipboard";

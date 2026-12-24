@@ -123,15 +123,51 @@ JavaScript libraries.
 
 ```csharp
 await Clipboard.SetTextAsync("copied");
-await Clipboard.SetHtmlAsync("<b>bold</b>", "bold");
-string text = await Clipboard.GetTextAsync();
-string? html = await Clipboard.GetHtmlAsync();     // null when the clipboard holds none
-byte[]? png = await Clipboard.GetImageAsync();
+await Clipboard.SetHtmlAsync("<b>bold</b>", "bold");   // the second argument is what plain-text targets paste
+await Clipboard.SetImageAsync(pngBytes);               // PNG only
+
+string text = await Clipboard.GetTextAsync();          // "" when the clipboard holds no text
+string? html = await Clipboard.GetHtmlAsync();         // null when it holds no HTML
+byte[]? png = await Clipboard.GetImageAsync();         // null when it holds no image
 ```
 
-The browser may refuse without a user gesture or permission; that throws `UnauthorizedAccessException`. Without its
-second argument, `SetHtmlAsync` gives plain-text targets the HTML itself, tags included. A page that is not on HTTPS or
-localhost has no clipboard: `Clipboard.IsSupported` is false and the calls throw `PlatformNotSupportedException`.
+Call these from a user gesture, such as a click handler, and be ready for a refusal:
+
+```csharp
+public static async Task<string> CopyLinkAsync(IClipboard clipboard, string link)
+{
+    if (!clipboard.IsSupported) return "Copying is not available here.";
+    try
+    {
+        await clipboard.SetTextAsync(link);
+        return "Copied.";
+    }
+    catch (UnauthorizedAccessException)
+    {
+        return "The browser did not allow copying.";
+    }
+}
+
+string message = await CopyLinkAsync(Clipboard.Default, "https://example.com/");
+```
+
+- **Gesture.** Use the clipboard first in the handler. After a long await, such as a fetch, the browser may no longer
+  count the call as part of the click and refuse it; load the data before the click, or ask for a second one.
+- **Reading asks the user.** Chromium asks once for permission. Firefox and Safari show a small Paste button for
+  content that came from another site, at each read. A refusal or a dismissed button throws
+  `UnauthorizedAccessException`, so prefer one read to several.
+- **Where it works.** Only in pages on HTTPS or localhost. Elsewhere, and in workers, `Clipboard.IsSupported` is false
+  and the calls throw `PlatformNotSupportedException`. A page in a cross-origin `<iframe>` may also need
+  `allow="clipboard-read; clipboard-write"` on the frame.
+- **Each write replaces everything.** After `SetImageAsync` the clipboard holds no text. To offer HTML and text
+  together, pass both to `SetHtmlAsync`; without its second argument, plain-text targets get the HTML itself, tags
+  included.
+- **What you read may differ from what was written.** Browsers may sanitize HTML or wrap it in a document, and may
+  re-encode images. Clipboard HTML can come from any app: treat it as untrusted input before showing it.
+- **Errors.** Bytes that are not a PNG may be refused with a `BrowserException`. A `CancellationToken` is checked before
+  a call starts; it does not stop a call that is waiting for the user.
+
+`FakeClipboard` in NetWasm.Browser.Testing stands in for `Clipboard.Default` in unit tests.
 
 ## Storage
 
