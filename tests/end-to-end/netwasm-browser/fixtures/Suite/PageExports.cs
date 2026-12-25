@@ -27,4 +27,19 @@ public static partial class PageExports
 
         return result;
     }
+
+    // Files pasted into the page: "name|type|bytes in base64;…", then anything left unreleased.
+    [JSExport("pasted")]
+    public static async Task<string> Pasted(JSObject clipboardData)
+    {
+        var result = "";
+        foreach (var pasted in BrowserFiles.FromDataTransfer(clipboardData))
+        {
+            using var file = pasted;
+            result += file.Name + "|" + file.ContentType + "|" + Convert.ToBase64String(await file.ReadAllBytesAsync()) + ";";
+        }
+
+        var live = CoreChecks.LiveCounts();
+        return live == "0,0" ? result : result + "leaked " + live;
+    }
 }

@@ -105,7 +105,8 @@ await using Stream? output = await FileSaver.OpenWriteAsync("big.bin");   // chu
 ```
 
 Picking and the save dialog need a user gesture: call them from a click handler (awaits of a second or two in
-between are fine). Files dropped on the page: `BrowserFiles.FromDataTransfer(event.dataTransfer)`.
+between are fine). Files dropped on the page: `BrowserFiles.FromDataTransfer(event.dataTransfer)`; files pasted into it:
+see [Pasting files](#pasting-files).
 To process a file in a worker, share it and pass the token, a string, to a worker operation; the browser copies the
 file into the worker without reading it:
 
@@ -123,13 +124,90 @@ JavaScript libraries.
 
 ```csharp
 await Clipboard.SetTextAsync("copied");
-await Clipboard.SetHtmlAsync("<b>bold</b>", "bold");
-string text = await Clipboard.GetTextAsync();
-string? html = await Clipboard.GetHtmlAsync();     // null when the clipboard holds none
-byte[]? png = await Clipboard.GetImageAsync();
+await Clipboard.SetHtmlAsync("<b>bold</b>", "bold");   // the second argument is what plain-text targets paste
+await Clipboard.SetImageAsync(pngBytes);               // PNG only
+
+string text = await Clipboard.GetTextAsync();          // "" when the clipboard holds no text
+string? html = await Clipboard.GetHtmlAsync();         // null when it holds no HTML
+byte[]? png = await Clipboard.GetImageAsync();         // null when it holds no image
 ```
 
-The browser may refuse without a user gesture or permission; that throws `UnauthorizedAccessException`.
+Call these from a user gesture, such as a click handler, and be ready for a refusal:
+
+```csharp
+public static async Task<string> CopyLinkAsync(IClipboard clipboard, string link)
+{
+    if (!clipboard.IsSupported) return "Copying is not available here.";
+    try
+    {
+        await clipboard.SetTextAsync(link);
+        return "Copied.";
+    }
+    catch (UnauthorizedAccessException)
+    {
+        return "The browser did not allow copying.";
+    }
+}
+
+string message = await CopyLinkAsync(Clipboard.Default, "https://example.com/");
+```
+
+- **Gesture.** Use the clipboard first in the handler. After a long await, such as a fetch, the browser may no longer
+  count the call as part of the click and refuse it; load the data before the click, or ask for a second one.
+- **Reading asks the user.** Chromium asks once for permission. Firefox and Safari show a small Paste button for
+  content that came from another site, at each read. A refusal or a dismissed button throws
+  `UnauthorizedAccessException`, so prefer one read to several.
+- **Where it works.** Only in pages on HTTPS or localhost. Elsewhere, and in workers, `Clipboard.IsSupported` is false
+  and the calls throw `PlatformNotSupportedException`. A page in a cross-origin `<iframe>` may also need
+  `allow="clipboard-read; clipboard-write"` on the frame.
+- **Each write replaces everything.** After `SetImageAsync` the clipboard holds no text. To offer HTML and text
+  together, pass both to `SetHtmlAsync`; without its second argument, plain-text targets get the HTML itself, tags
+  included.
+- **What you read may differ from what was written.** Browsers may sanitize HTML or wrap it in a document, and may
+  re-encode images. Clipboard HTML can come from any app: treat it as untrusted input before showing it.
+- **Errors.** Bytes that are not a PNG may be refused: Chromium and Firefox throw a `BrowserException`, Safari an
+  `UnauthorizedAccessException`. A `CancellationToken` is checked before a call starts; it does not stop a call that is
+  waiting for the user.
+
+`FakeClipboard` in NetWasm.Browser.Testing stands in for `Clipboard.Default` in unit tests.
+
+### Pasting files
+
+`Clipboard` handles text, HTML and PNG images, the types every browser reads and writes. A PDF or any other file the user
+copied in a file manager arrives with the page's `paste` event instead, with its name and type, and without a prompt.
+Pass the event's data to C#:
+
+```js
+document.addEventListener("paste", event => app.pasted(event.clipboardData));
+```
+
+```csharp
+[JSExport("pasted")]
+public static async Task PastedAsync(JSObject clipboardData)
+{
+    // Before any await: the browser empties the data when the event ends. The files themselves stay readable.
+    IReadOnlyList<BrowserFile> files = BrowserFiles.FromDataTransfer(clipboardData);
+    foreach (BrowserFile file in files)
+    {
+        using (file)
+        {
+            if (file.ContentType == "application/pdf")
+            {
+                byte[] pdf = await file.ReadAllBytesAsync();
+                Console.WriteLine($"{file.Name}: {pdf.Length} bytes");
+            }
+        }
+    }
+}
+```
+
+The type is the browser's guess, usually from the file's extension, so check the content before relying on it. A pasted
+screenshot arrives the same way, as a PNG file. A page cannot put a PDF or another file on the clipboard for other apps;
+offer it with `FileSaver` instead.
+
+In a NetWasm.UI app, `OnPasteFiles(files => …)` from its `FileEvents` listens on an element for you. The files it passes
+are NetWasm.UI's own `BrowserFile`, with the name, size, type and date but no way to read the contents: enough to list or
+validate them. To read a pasted file, use the listener above.
 
 ## Storage
 

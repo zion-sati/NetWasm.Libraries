@@ -120,11 +120,12 @@ public static class FileSaver
     }
 }
 
-/// <summary>Files from other sources, such as a drop.</summary>
+/// <summary>Files from other sources, such as a drop or a paste.</summary>
 public static class BrowserFiles
 {
-    /// <summary>The files of a drag-and-drop <c>DataTransfer</c>, for example from a <c>drop</c> event your UI
-    /// framework hands over as a <see cref="JSObject"/>. Dispose each file when done.</summary>
+    /// <summary>The files of a <c>DataTransfer</c>: a <c>drop</c> event's <c>dataTransfer</c> or a <c>paste</c> event's
+    /// <c>clipboardData</c>, handed over as a <see cref="JSObject"/>. Call it before the first await, since the browser
+    /// empties the data when the event ends; the files stay readable. Dispose each file when done.</summary>
     public static IReadOnlyList<BrowserFile> FromDataTransfer(JSObject dataTransfer)
     {
         ArgumentNullException.ThrowIfNull(dataTransfer);

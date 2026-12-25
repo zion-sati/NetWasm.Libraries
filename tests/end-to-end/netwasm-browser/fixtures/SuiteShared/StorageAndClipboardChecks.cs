@@ -3,6 +3,7 @@
 
 using System;
 using System.Runtime.InteropServices.JavaScript;
+using System.Threading;
 using System.Threading.Tasks;
 using NetWasm.Browser;
 
@@ -80,75 +81,77 @@ internal static class ClipboardChecks
             await c.ThrowsAsync<PlatformNotSupportedException>(() => Clipboard.SetTextAsync("x"), "clipboard throws in a worker");
         }
 
+        // Before the browser is asked, so no gesture is needed; a null argument is reported even where there is no clipboard.
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        await c.ThrowsAsync<ArgumentNullException>(() => Clipboard.SetTextAsync(null!), "null text");
+        await c.ThrowsAsync<ArgumentNullException>(() => Clipboard.SetHtmlAsync(null!), "null HTML");
+        await c.ThrowsAsync<ArgumentNullException>(() => Clipboard.SetImageAsync(null!), "null image");
+        await c.ThrowsAsync<OperationCanceledException>(() => Clipboard.SetTextAsync("x", cancelled.Token), "cancelled write");
+        await c.ThrowsAsync<OperationCanceledException>(() => Clipboard.GetTextAsync(cancelled.Token), "cancelled read");
+
         c.True(CoreChecks.LiveCounts() == "0,0", "no slots or handles left: " + CoreChecks.LiveCounts());
     }
 }
 
-/// <summary>The clipboard from a real click (fixtures/Suite/clipboard.mjs).</summary>
+/// <summary>The clipboard from real clicks (fixtures/Suite/clipboard.mjs): one step per click, so each has a gesture
+/// of its own.</summary>
 public static partial class ClipboardGesture
 {
-    // Called from a click handler: writes, then reads back. Returns "write:ok|denied;read:<text>|denied".
-    [JSExport("clipboardRoundTrip")]
-    public static async Task<string> RoundTrip(string text)
+    // The values are joined by "|". A call that throws ends the step with "denied", "unsupported" or "error:<name>".
+    [JSExport("clipboardStep")]
+    public static async Task<string> Step(string step, string text)
     {
-        string write, read;
+        string result;
         try
         {
-            await Clipboard.SetTextAsync(text);
-            write = "ok";
+            result = await Run(step, text);
         }
         catch (UnauthorizedAccessException)
         {
-            write = "denied";
+            result = "denied";
         }
-
-        try
+        catch (PlatformNotSupportedException)
         {
-            read = await Clipboard.GetTextAsync();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            read = "denied";
-        }
-
-        return "write:" + write + ";read:" + read + ";" + await Rich();
-    }
-
-    // HTML and a PNG, written and read back, each step reported: "html:<write>/<read>;image:<write>/<read>", where a
-    // step is ok, denied, missing (read found none) or other.
-    private static async Task<string> Rich()
-    {
-        var htmlWrite = await Step(() => Clipboard.SetHtmlAsync("<b>bold</b>", "bold"));
-        var htmlRead = await Read(async () =>
-        {
-            var back = await Clipboard.GetHtmlAsync();
-            return back is null ? "missing" : back.Contains("<b>bold</b>", StringComparison.Ordinal) ? "ok" : "other";
-        });
-        var imageWrite = await Step(() => Clipboard.SetImageAsync(Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")));
-        var imageRead = await Read(async () =>
-        {
-            var png = await Clipboard.GetImageAsync();
-            return png is null ? "missing" : png.Length > 8 && png[1] == (byte)'P' && png[2] == (byte)'N' && png[3] == (byte)'G' ? "ok" : "other";
-        });
-        return "html:" + htmlWrite + "/" + htmlRead + ";image:" + imageWrite + "/" + imageRead;
-    }
-
-    private static async Task<string> Step(Func<Task> action) => await Read(async () => { await action(); return "ok"; });
-
-    private static async Task<string> Read(Func<Task<string>> action)
-    {
-        try
-        {
-            return await action();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return "denied";
+            result = "unsupported";
         }
         catch (BrowserException e)
         {
-            return "error:" + e.ErrorName;
+            result = "error:" + e.ErrorName;
+        }
+
+        var live = CoreChecks.LiveCounts();
+        return live == "0,0" ? result : result + "|leaked " + live;
+    }
+
+    private static async Task<string> Run(string step, string text)
+    {
+        switch (step)
+        {
+            case "supported":
+                return Clipboard.IsSupported ? "yes" : "no";
+            case "writeText":
+                await Clipboard.SetTextAsync(text);
+                return "ok";
+            case "writeHtml":
+                await Clipboard.SetHtmlAsync("<b>" + text + "</b>", text);
+                return "ok";
+            case "writeHtmlOnly":
+                await Clipboard.SetHtmlAsync("<b>" + text + "</b>");
+                return "ok";
+            case "writeImage":
+                await Clipboard.SetImageAsync(Convert.FromBase64String(text));
+                return "ok";
+            case "read":
+                var plain = await Clipboard.GetTextAsync();
+                var html = await Clipboard.GetHtmlAsync();
+                var png = await Clipboard.GetImageAsync();
+                return plain + "|" + (html ?? "null") + "|" + (png is null ? "null" : IsPng(png) ? "png" : "other");
+            default:
+                throw new ArgumentException("No such step: " + step);
         }
     }
+
+    private static bool IsPng(byte[] bytes) =>
+        bytes.Length > 8 && bytes[0] == 0x89 && bytes[1] == (byte)'P' && bytes[2] == (byte)'N' && bytes[3] == (byte)'G';
 }

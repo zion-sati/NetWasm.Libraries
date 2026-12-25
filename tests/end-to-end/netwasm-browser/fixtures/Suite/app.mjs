@@ -29,8 +29,16 @@ try {
       const button = document.createElement("button");
       button.id = "copy";
       button.textContent = "copy";
-      button.addEventListener("click", async () => { window.__clipboard = await window.__app.clipboardRoundTrip("from C#"); });
+      // Playwright sets the step to run, clicks, and waits for the result.
+      button.addEventListener("click", async () => {
+        const [step, text] = window.__step;
+        try { window.__clipboard = await window.__app.clipboardStep(step, text); } catch (e) { window.__clipboard = "threw: " + String(e?.message ?? e); }
+      });
       document.body.append(button);
+      document.addEventListener("paste", async e => {
+        e.preventDefault();
+        try { window.__pasted = await window.__app.pasted(e.clipboardData); } catch (x) { window.__pasted = "threw: " + String(x?.message ?? x); }
+      });
     }
     window.__ready = true;
   } else {
