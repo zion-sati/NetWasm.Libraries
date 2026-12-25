@@ -162,6 +162,11 @@ dependent_projects=(
   src/NetWasm.Microsoft.Extensions.Logging.Debug/NetWasm.Microsoft.Extensions.Logging.Debug.csproj
   src/NetWasm.Microsoft.Extensions.Hosting.Abstractions/NetWasm.Microsoft.Extensions.Hosting.Abstractions.csproj
   src/NetWasm.Microsoft.Extensions.Hosting/NetWasm.Microsoft.Extensions.Hosting.csproj
+  src/NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj
+  src/NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj
+  src/NetWasm.Extensions.Options/NetWasm.Extensions.Options.csproj
+  src/NetWasm.Extensions.Logging.Abstractions/NetWasm.Extensions.Logging.Abstractions.csproj
+  src/NetWasm.Extensions.Logging/NetWasm.Extensions.Logging.csproj
 )
 
 pack_project() {

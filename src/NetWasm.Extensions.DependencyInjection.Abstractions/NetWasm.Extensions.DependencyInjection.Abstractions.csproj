@@ -1,0 +1,15 @@
+<Project Sdk="NetWasm.Sdk">
+  <Import Project="../MirrorLibrary.props" />
+  <PropertyGroup>
+    <PackageId>NetWasm.Extensions.DependencyInjection.Abstractions</PackageId>
+    <Version>$(NetWasmExtensionsDependencyInjectionAbstractionsPackageVersion)</Version>
+    <PackageVersion>$(NetWasmExtensionsDependencyInjectionAbstractionsPackageVersion)</PackageVersion>
+    <Description>Dependency-injection contracts for NetWasm and .NET, activated by source-generated code: the NetWasm port of Microsoft.Extensions.DependencyInjection.Abstractions under its own names.</Description>
+    <PackageTags>netwasm;extensions;dependency-injection;abstractions</PackageTags>
+  </PropertyGroup>
+  <Import Project="../NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions/Library.Sources.props" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetWasm.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <Import Project="../MirrorLibrary.targets" />
+</Project>

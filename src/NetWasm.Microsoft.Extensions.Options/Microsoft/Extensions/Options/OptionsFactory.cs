@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace Microsoft.Extensions.Options;
 
 /// <summary>Creates an options object and applies its registered configuration and validation actions.</summary>
-public class OptionsFactory<TOptions> : IOptionsFactory<TOptions> where TOptions : class
+public partial class OptionsFactory<TOptions> : IOptionsFactory<TOptions> where TOptions : class
 {
     private readonly IConfigureOptions<TOptions>[] _setups;
     private readonly IPostConfigureOptions<TOptions>[] _postConfigures;

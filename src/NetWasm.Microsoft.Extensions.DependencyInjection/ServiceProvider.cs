@@ -12,11 +12,10 @@ namespace Microsoft.Extensions.DependencyInjection;
 /// <summary>
 /// MEDI-compatible facade over the generated call-site engine.
 /// </summary>
-public sealed class ServiceProvider : IServiceProvider, ISupportRequiredService, IServiceScopeFactory,
+public sealed partial class ServiceProvider : IServiceProvider, ISupportRequiredService, IServiceScopeFactory,
     IServiceProviderIsService, IKeyedServiceProvider, IServiceProviderIsKeyedService,
     IGeneratedActivator, IDisposable, IAsyncDisposable
 {
-    private readonly Dictionary<ServiceIdentifier, ServiceAccessor> _serviceAccessors = new();
     private readonly CallSiteValidator? _callSiteValidator;
     private readonly ServiceProviderOptions _options;
     private bool _disposed;

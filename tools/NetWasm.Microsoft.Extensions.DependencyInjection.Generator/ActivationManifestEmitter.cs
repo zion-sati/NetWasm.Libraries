@@ -8,13 +8,16 @@ namespace NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 
 internal sealed class ActivationManifestEmitter : IActivationManifestEmitter
 {
+    private readonly DependencyInjectionNames _names;
     private readonly IActivationDescriptorLocator _locator;
     private readonly IGeneratedSequenceSourceEmitter _sequenceEmitter;
 
     internal ActivationManifestEmitter(
+        DependencyInjectionNames names,
         IActivationDescriptorLocator locator,
         IGeneratedSequenceSourceEmitter sequenceEmitter)
     {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
         _locator = locator ?? throw new ArgumentNullException(nameof(locator));
         _sequenceEmitter = sequenceEmitter ?? throw new ArgumentNullException(nameof(sequenceEmitter));
     }
@@ -41,8 +44,8 @@ internal sealed class ActivationManifestEmitter : IActivationManifestEmitter
         var builder = new StringBuilder();
         builder.AppendLine("#nullable enable");
         builder.AppendLine("using System;");
-        builder.AppendLine("using Microsoft.Extensions.DependencyInjection;");
-        builder.AppendLine("using Microsoft.Extensions.DependencyInjection.Generated;");
+        builder.Append("using ").Append(_names.Namespace).AppendLine(";");
+        builder.Append("using ").Append(_names.Namespace).AppendLine(".Generated;");
         builder.AppendLine("namespace Generated;");
         builder.AppendLine("internal static class GeneratedActivationManifestSource");
         builder.AppendLine("{");

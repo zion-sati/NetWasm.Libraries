@@ -1,0 +1,17 @@
+<Project>
+  <!-- The library's sources, once, for both packages built from them: this directory's, under upstream's names, and its
+       mirror, under NetWasm.Extensions.* (see MirrorLibrary.props). -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)SR.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TypeNameHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Generated/GeneratedActivationDescriptor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Generated/GeneratedActivationRegistry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Generated/GeneratedServiceDescriptor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Generated/GeneratedActivationRegistrationExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ServiceProviderOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ServiceProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ServiceCollectionContainerBuilderExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DefaultServiceProviderFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ServiceLookup/*.cs" />
+  </ItemGroup>
+</Project>

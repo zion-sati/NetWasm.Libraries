@@ -7,12 +7,8 @@ using System.Threading.Tasks;
 
 namespace Microsoft.Extensions.DependencyInjection.ServiceLookup;
 
-internal sealed class ServiceProviderEngineScope : IServiceScope, IServiceProvider, IServiceScopeFactory, IKeyedServiceProvider, IGeneratedActivator, IDisposable, IAsyncDisposable
+internal sealed partial class ServiceProviderEngineScope : IServiceScope, IServiceProvider, IServiceScopeFactory, IKeyedServiceProvider, IGeneratedActivator, IDisposable, IAsyncDisposable
 {
-    private readonly Dictionary<ServiceCacheKey, object?> _resolvedServices = new();
-    private readonly List<object> _disposables = new();
-    private bool _disposed;
-
     internal ServiceProviderEngineScope(ServiceProvider provider, bool isRootScope)
     {
         ResolvedServices = _resolvedServices;
@@ -20,8 +16,6 @@ internal sealed class ServiceProviderEngineScope : IServiceScope, IServiceProvid
         IsRoot = isRootScope;
         Root = isRootScope ? this : provider.Root;
     }
-
-    internal Dictionary<ServiceCacheKey, object?> ResolvedServices { get; }
 
     internal ServiceProvider Provider { get; }
 
@@ -65,58 +59,8 @@ internal sealed class ServiceProviderEngineScope : IServiceScope, IServiceProvid
 
     internal void SetResolved(ServiceCacheKey key, object? value) => _resolvedServices[key] = value;
 
-    internal void CaptureDisposable(object value)
-    {
-        if (value is IDisposable || value is IAsyncDisposable)
-        {
-            _disposables.Add(value);
-        }
-    }
-
     internal void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(_disposed, typeof(ServiceProvider));
-    }
-
-    public void Dispose()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        for (var index = _disposables.Count - 1; index >= 0; index--)
-        {
-            if (_disposables[index] is IDisposable disposable)
-            {
-                disposable.Dispose();
-            }
-            else
-            {
-                throw new InvalidOperationException("An asynchronous disposable was resolved from a synchronous scope.");
-            }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        for (var index = _disposables.Count - 1; index >= 0; index--)
-        {
-            if (_disposables[index] is IAsyncDisposable asyncDisposable)
-            {
-                await asyncDisposable.DisposeAsync();
-            }
-            else if (_disposables[index] is IDisposable disposable)
-            {
-                disposable.Dispose();
-            }
-        }
     }
 }

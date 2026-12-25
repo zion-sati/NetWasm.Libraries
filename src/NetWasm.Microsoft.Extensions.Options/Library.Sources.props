@@ -1,0 +1,9 @@
+<Project>
+  <!-- The library's sources, once, for both packages built from them: this directory's, under upstream's names, and its
+       mirror, under NetWasm.Extensions.* (see MirrorLibrary.props). -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AssemblyInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/Options/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/Options/DependencyInjection/*.cs" />
+  </ItemGroup>
+</Project>

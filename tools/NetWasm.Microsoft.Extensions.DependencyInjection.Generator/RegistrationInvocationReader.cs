@@ -28,28 +28,19 @@ internal interface IRegistrationInvocationReader
 /// <summary>Reads ordinary MEDI calls into the existing generation pipeline's semantic inputs.</summary>
 internal sealed class RegistrationInvocationReader : IRegistrationInvocationReader
 {
-    private const string ActivatorUtilitiesType = "Microsoft.Extensions.DependencyInjection.ActivatorUtilities";
-    private const string ServiceCollectionExtensions =
-        "Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions";
-    private const string ServiceCollectionDescriptorExtensions =
-        "Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions";
-    private const string ServiceDescriptorType = "Microsoft.Extensions.DependencyInjection.ServiceDescriptor";
-    private const string ServiceProviderExtensions =
-        "Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions";
-    private const string ServiceProviderKeyedExtensions =
-        "Microsoft.Extensions.DependencyInjection.ServiceProviderKeyedServiceExtensions";
-    private const string HttpClientFactoryServiceCollectionExtensions =
-        "Microsoft.Extensions.DependencyInjection.HttpClientFactoryServiceCollectionExtensions";
-    private const string HttpClientBuilderExtensions =
-        "Microsoft.Extensions.DependencyInjection.HttpClientBuilderExtensions";
     private const string ServiceProviderContract = "System.IServiceProvider";
-    private const string KeyedServiceProviderContract =
-        "Microsoft.Extensions.DependencyInjection.IKeyedServiceProvider";
 
     private static readonly SymbolDisplayFormat TypeFormat = new(
         globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Included,
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
+
+    private readonly DependencyInjectionNames _names;
+
+    internal RegistrationInvocationReader(DependencyInjectionNames names)
+    {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
+    }
 
     public GeneratedApplicationInputs Read(
         Compilation compilation,
@@ -183,7 +174,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         }
     }
 
-    private static bool TryReadRegistration(
+    private bool TryReadRegistration(
         IInvocationOperation invocation,
         out RegistrationSyntaxInput registration,
         out OpenGenericRegistrationInput? openGenericRegistration,
@@ -202,7 +193,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         // The collection's Add*/TryAdd* calls, and ServiceDescriptor's factories, whatever adds the descriptor
         // (TryAddEnumerable, Add, Replace): the descriptor names the activation.
         string lifetime;
-        if (containingType is ServiceDescriptorType && target.Name is "Describe" or "DescribeKeyed")
+        if (containingType == _names.ServiceDescriptor && target.Name is "Describe" or "DescribeKeyed")
         {
             if (!TryReadConstantLifetime(invocation, out lifetime))
             {
@@ -211,7 +202,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
                     $"ServiceDescriptor.{target.Name} at '{invocation.Syntax.GetLocation().GetLineSpan()}' needs a constant ServiceLifetime for generated activation.");
             }
         }
-        else if (containingType is not (ServiceCollectionExtensions or ServiceCollectionDescriptorExtensions or ServiceDescriptorType) ||
+        else if (!IsRegistrationType(containingType) ||
             !TryGetLifetime(target.Name, out lifetime))
         {
             return false;
@@ -318,14 +309,14 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         return lifetime.Length != 0;
     }
 
-    private static bool TryReadHttpClientActivation(
+    private bool TryReadHttpClientActivation(
         IInvocationOperation invocation,
         string containingType,
         string methodName,
         out RegistrationSyntaxInput registration)
     {
         registration = null!;
-        if (containingType is not (HttpClientFactoryServiceCollectionExtensions or HttpClientBuilderExtensions) ||
+        if ((containingType != _names.HttpClientFactoryServiceCollectionExtensions && containingType != _names.HttpClientBuilderExtensions) ||
             methodName is not ("AddHttpClient" or "AddTypedClient" or "AddHttpMessageHandler" or "ConfigurePrimaryHttpMessageHandler"))
         {
             return false;
@@ -349,10 +340,17 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         return true;
     }
 
-    private static bool IsCollectionTypeOrKeyParameter(IParameterSymbol parameter) =>
-        parameter.Type.ToDisplayString() is "Microsoft.Extensions.DependencyInjection.IServiceCollection" or "System.Type"
-            or "Microsoft.Extensions.DependencyInjection.ServiceLifetime" ||
-        parameter.Name == "serviceKey";
+    private bool IsRegistrationType(string typeName) =>
+        typeName == _names.ServiceCollectionExtensions ||
+        typeName == _names.ServiceCollectionDescriptorExtensions ||
+        typeName == _names.ServiceDescriptor;
+
+    private bool IsCollectionTypeOrKeyParameter(IParameterSymbol parameter)
+    {
+        var typeName = parameter.Type.ToDisplayString();
+        return typeName == "System.Type" || typeName == _names.ServiceCollection || typeName == _names.ServiceLifetime ||
+            parameter.Name == "serviceKey";
+    }
 
     private static bool TryGetLifetime(string methodName, out string lifetime)
     {
@@ -465,16 +463,16 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
             "NWDI010",
             $"DI registration type '{type.ToDisplayString()}' at '{syntax.GetLocation().GetLineSpan()}' is not a closed named type.");
 
-    private static string? ReadServiceKeyExpression(IInvocationOperation invocation)
+    private string? ReadServiceKeyExpression(IInvocationOperation invocation)
     {
         var argument = invocation.Arguments.FirstOrDefault(candidate => candidate.Parameter?.Name == "serviceKey")
             ?? throw new GeneratorDiagnosticException("NWDI007", "A keyed DI registration is missing its service key.");
         var value = Unwrap(argument.Value);
         if (value is IPropertyReferenceOperation property &&
             property.Property.Name == "AnyKey" &&
-            property.Property.ContainingType.ToDisplayString() == "Microsoft.Extensions.DependencyInjection.KeyedService")
+            property.Property.ContainingType.ToDisplayString() == _names.KeyedService)
         {
-            return "global::Microsoft.Extensions.DependencyInjection.KeyedService.AnyKey";
+            return _names.AnyKeyExpression;
         }
 
         if (!value.ConstantValue.HasValue)
@@ -540,7 +538,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         }
     }
 
-    private static void ReadServiceRequest(
+    private void ReadServiceRequest(
         IInvocationOperation invocation,
         IDictionary<string, GeneratedSequenceModel> sequences,
         IDictionary<string, ClosedGenericRequestInput> requests,
@@ -603,11 +601,11 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
     // ActivatorUtilities.CreateInstance, GetServiceOrCreateInstance and CreateFactory, generic or with a typeof(...)
     // instance type: the type to activate, as a registration of itself. A type the call site does not name statically,
     // or one generated code cannot construct, is left to run time, which reports it.
-    private static bool TryReadActivationRequest(IInvocationOperation invocation, out RegistrationSyntaxInput activation)
+    private bool TryReadActivationRequest(IInvocationOperation invocation, out RegistrationSyntaxInput activation)
     {
         activation = null!;
         var target = invocation.TargetMethod.ReducedFrom ?? invocation.TargetMethod;
-        if (target.ContainingType.ToDisplayString() != ActivatorUtilitiesType ||
+        if (target.ContainingType.ToDisplayString() != _names.ActivatorUtilities ||
             target.Name is not ("CreateInstance" or "GetServiceOrCreateInstance" or "CreateFactory"))
         {
             return false;
@@ -639,7 +637,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         return true;
     }
 
-    private static bool IsServiceRequestMethod(IMethodSymbol target)
+    private bool IsServiceRequestMethod(IMethodSymbol target)
     {
         if (target.Name is not ("GetService" or "GetRequiredService" or "GetServices" or
             "GetKeyedService" or "GetRequiredKeyedService" or "GetKeyedServices"))
@@ -648,15 +646,17 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         }
 
         var containingType = target.ContainingType.ToDisplayString();
-        if (containingType is ServiceProviderExtensions or ServiceProviderKeyedExtensions)
+        if (containingType == _names.ServiceProviderExtensions || containingType == _names.ServiceProviderKeyedExtensions)
         {
             return true;
         }
 
-        return containingType is ServiceProviderContract or KeyedServiceProviderContract ||
-            target.ContainingType.AllInterfaces.Any(@interface =>
-                @interface.ToDisplayString() is ServiceProviderContract or KeyedServiceProviderContract);
+        return IsProviderContract(containingType) ||
+            target.ContainingType.AllInterfaces.Any(@interface => IsProviderContract(@interface.ToDisplayString()));
     }
+
+    private bool IsProviderContract(string typeName) =>
+        typeName == ServiceProviderContract || typeName == _names.KeyedServiceProvider;
 
     private static void AddServiceRequest(
         ITypeSymbol candidate,

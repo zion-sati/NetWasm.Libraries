@@ -1,0 +1,38 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- A library that registers its own internal types, as each assembly of a large program does. -->
+  <Import Project="../../src/MirrorNames.props" />
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net10.0-netwasm</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <NetWasmAuthoredLibrary>true</NetWasmAuthoredLibrary>
+    <IsTestProject>false</IsTestProject>
+    <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)' == 'net10.0'">false</DisableImplicitFrameworkReferences>
+    <NoStdLib Condition="'$(TargetFramework)' == 'net10.0'">false</NoStdLib>
+    <NoStandardLibraries Condition="'$(TargetFramework)' == 'net10.0'">false</NoStandardLibraries>
+    <NoCompilerStandardLib Condition="'$(TargetFramework)' == 'net10.0'">false</NoCompilerStandardLib>
+    <DisableStandardFrameworkResolution Condition="'$(TargetFramework)' == 'net10.0'">true</DisableStandardFrameworkResolution>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="Xunit" />
+    <MirrorSource Include="LibraryRegistrations.cs" />
+    <ProjectReference Include="../../src/NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="Analyzer"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Compile Include="LibraryRegistrations.cs" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+  <Import Project="../../src/MirrorSources.targets" />
+</Project>

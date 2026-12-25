@@ -14,6 +14,15 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
+    private readonly DependencyInjectionNames _names;
+    private readonly IOpenGenericServiceKeyPolicy _keyPolicy;
+
+    internal OpenGenericActivationClosurePlanner(DependencyInjectionNames names, IOpenGenericServiceKeyPolicy keyPolicy)
+    {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
+        _keyPolicy = keyPolicy ?? throw new ArgumentNullException(nameof(keyPolicy));
+    }
+
     public GeneratedActivationClosurePlan Plan(
         IReadOnlyList<OpenGenericRegistrationInput> templates,
         IReadOnlyList<ClosedGenericRequestInput> requests)
@@ -48,7 +57,7 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
             var matches = resolvedTemplates
                 .Where(template =>
                     SymbolEqualityComparer.Default.Equals(template.ServiceDefinition, serviceDefinition) &&
-                    OpenGenericServiceKeyPolicy.Matches(template.Registration.ServiceKeyExpression, request.ServiceKeyExpression))
+                    _keyPolicy.Matches(template.Registration.ServiceKeyExpression, request.ServiceKeyExpression))
                 .ToArray();
             if (matches.Length == 0)
             {
@@ -130,7 +139,7 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
         }
     }
 
-    private static void AddConstructorClosure(
+    private void AddConstructorClosure(
         GeneratedClosedGenericActivation activation,
         IReadOnlyList<ResolvedTemplate> templates,
         Queue<ClosedGenericRequestInput> pending,
@@ -164,7 +173,7 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
                     !GenericTypeShape.ContainsTypeParameter(named) &&
                     templates.Any(template =>
                         SymbolEqualityComparer.Default.Equals(template.ServiceDefinition, named.OriginalDefinition) &&
-                        OpenGenericServiceKeyPolicy.Matches(template.Registration.ServiceKeyExpression, requestKey)))
+                        _keyPolicy.Matches(template.Registration.ServiceKeyExpression, requestKey)))
                 {
                     pending.Enqueue(new ClosedGenericRequestInput(named, requestKey));
                 }
@@ -305,7 +314,7 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
         return serviceKeyExpression is null ? identity : identity + "[key=" + serviceKeyExpression + "]";
     }
 
-    private static string? BuildFactoryInvocation(
+    private string? BuildFactoryInvocation(
         string? factoryTypeName,
         INamedTypeSymbol implementationDefinition,
         IReadOnlyList<ITypeSymbol> typeArguments)
@@ -318,7 +327,7 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
         if (implementationDefinition.InstanceConstructors
             .SelectMany(constructor => constructor.Parameters)
             .Any(parameter => parameter.GetAttributes().Any(attribute =>
-                attribute.AttributeClass?.ToDisplayString() == "Microsoft.Extensions.Logging.LoggerCategoryNameAttribute")))
+                attribute.AttributeClass?.ToDisplayString() == _names.LoggerCategoryNameAttribute)))
         {
             // The category literal depends on the closed type argument, so emit
             // this activation in the consuming compilation instead of reusing
@@ -336,23 +345,6 @@ internal sealed class OpenGenericActivationClosurePlanner : IOpenGenericActivati
         OpenGenericRegistrationInput Registration,
         INamedTypeSymbol ServiceDefinition,
         INamedTypeSymbol ImplementationDefinition);
-}
-
-internal static class OpenGenericServiceKeyPolicy
-{
-    private const string AnyKeyExpression =
-        "global::Microsoft.Extensions.DependencyInjection.KeyedService.AnyKey";
-
-    internal static bool Matches(string? templateKey, string? requestKey)
-    {
-        if (requestKey == AnyKeyExpression)
-        {
-            return templateKey is not null;
-        }
-
-        return string.Equals(templateKey, requestKey, StringComparison.Ordinal) ||
-            (templateKey == AnyKeyExpression && requestKey is not null);
-    }
 }
 
 internal sealed class ActivationClosureValidator : IActivationClosureValidator

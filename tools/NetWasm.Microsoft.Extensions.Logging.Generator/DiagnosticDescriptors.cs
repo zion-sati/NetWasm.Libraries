@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using Microsoft.CodeAnalysis;
+using NetWasm.Extensions.Generators;
 
 namespace Microsoft.Extensions.Logging.Generators
 {
@@ -37,6 +38,7 @@ namespace Microsoft.Extensions.Logging.Generators
         public static DiagnosticDescriptor InvalidLoggingMethodParameterOut { get; } = Create("SYSLIB1024", "The logging method parameter cannot be out.", DiagnosticSeverity.Error);
         public static DiagnosticDescriptor ShouldntReuseEventNames { get; } = Create("SYSLIB1025", "The event name is reused.", DiagnosticSeverity.Warning);
         public static DiagnosticDescriptor LoggingUnsupportedLanguageVersion { get; } = Create("SYSLIB1026", "The language version is not supported by the logging generator.", DiagnosticSeverity.Error);
+        public static DiagnosticDescriptor BothLibraryFamilies { get; } = Create(LibraryFamilyReader.ConflictCode, "{0}", DiagnosticSeverity.Error);
         public static DiagnosticDescriptor PrimaryConstructorParameterLoggerHidden { get; } = Create("SYSLIB1027", "The primary constructor logger parameter is hidden.", DiagnosticSeverity.Info);
     }
 }

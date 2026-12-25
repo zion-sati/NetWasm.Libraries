@@ -1,0 +1,22 @@
+<Project Sdk="NetWasm.Sdk">
+  <Import Project="../MirrorLibrary.props" />
+  <PropertyGroup>
+    <PackageId>NetWasm.Extensions.DependencyInjection</PackageId>
+    <Version>$(NetWasmExtensionsDependencyInjectionPackageVersion)</Version>
+    <PackageVersion>$(NetWasmExtensionsDependencyInjectionPackageVersion)</PackageVersion>
+    <Description>A dependency-injection container for NetWasm and .NET, activated by source-generated code: the NetWasm port of Microsoft.Extensions.DependencyInjection under its own names.</Description>
+    <PackageTags>netwasm;extensions;dependency-injection;container;native-aot</PackageTags>
+    <MirrorPackagedGenerator>../../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj</MirrorPackagedGenerator>
+  </PropertyGroup>
+  <Import Project="../NetWasm.Microsoft.Extensions.DependencyInjection/Library.Sources.props" />
+  <ItemGroup>
+    <!-- NetWasm runs one thread, so its build has the port's own state; desktop .NET needs the locked one. -->
+    <Compile Include="../NetWasm.Microsoft.Extensions.DependencyInjection/SingleThread/*.cs"
+             Condition="'$(TargetFramework)' == 'net10.0-netwasm'" />
+    <Compile Include="../NetWasm.Microsoft.Extensions.DependencyInjection/ThreadSafe/*.cs"
+             Condition="'$(TargetFramework)' == 'net10.0'" />
+    <Compile Include="AotSuppressions.cs" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj" />
+  </ItemGroup>
+  <Import Project="../MirrorLibrary.targets" />
+</Project>

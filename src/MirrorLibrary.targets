@@ -1,0 +1,50 @@
+<Project>
+  <Import Project="MirrorSources.targets" />
+  <ItemGroup>
+    <MirrorSource Include="@(Compile)" />
+    <Compile Remove="@(Compile)" />
+  </ItemGroup>
+
+  <!-- A mirror whose sources register services needs the activation generator, as the port gets it from the
+       dependency-injection package. -->
+  <ItemGroup Condition="'$(MirrorUsesActivationGenerator)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="Analyzer"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+  </ItemGroup>
+
+  <!-- The source generator a mirror ships (MirrorPackagedGenerator, a project path): the port's own generator, which
+       writes for the family the consuming project references. One package file for every target framework, so one inner
+       build adds it. -->
+  <PropertyGroup Condition="'$(MirrorPackagedGenerator)' != ''">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);NetWasmCollectMirrorGenerator</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MirrorPackagedGenerator)' != ''">
+    <ProjectReference Include="$(MirrorPackagedGenerator)"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+  </ItemGroup>
+  <Target Name="NetWasmCollectMirrorGenerator"
+          Returns="@(TfmSpecificPackageFile)"
+          Condition="'$(TargetFramework)' == 'net10.0-netwasm'">
+    <MSBuild Projects="$(MirrorPackagedGenerator)"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false"
+             RemoveProperties="TargetFramework;TargetFrameworkIdentifier;TargetFrameworkVersion;TargetFrameworkMoniker">
+      <Output TaskParameter="TargetOutputs" ItemName="_NetWasmMirrorGeneratorOutput" />
+    </MSBuild>
+    <Error Code="NWMR011"
+           Condition="'@(_NetWasmMirrorGeneratorOutput->Count())' != '1' OR !Exists('@(_NetWasmMirrorGeneratorOutput)')"
+           Text="The generator build of '$(MSBuildProjectName)' must produce exactly one analyzer assembly before packaging." />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_NetWasmMirrorGeneratorOutput)">
+        <PackagePath>analyzers/dotnet/cs/%(Filename)%(Extension)</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+</Project>

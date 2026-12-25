@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 using Microsoft.CodeAnalysis;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -128,11 +129,16 @@ internal sealed class ActivationModelBuilder : IActivationModelBuilder
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
+    private readonly DependencyInjectionNames _names;
     private readonly IConstructorSelector _constructorSelector;
     private readonly IOptionalDefaultExpressionFormatter _formatter;
 
-    internal ActivationModelBuilder(IConstructorSelector constructorSelector, IOptionalDefaultExpressionFormatter formatter)
+    internal ActivationModelBuilder(
+        DependencyInjectionNames names,
+        IConstructorSelector constructorSelector,
+        IOptionalDefaultExpressionFormatter formatter)
     {
+        _names = names ?? throw new ArgumentNullException(nameof(names));
         _constructorSelector = constructorSelector ?? throw new ArgumentNullException(nameof(constructorSelector));
         _formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
     }
@@ -172,7 +178,7 @@ internal sealed class ActivationModelBuilder : IActivationModelBuilder
             input.TemplateImplementationType?.ConstructUnboundGenericType().ToDisplayString(TypeFormat),
             input.TemplateServiceKeyExpression,
             input.IsOpenGenericTemplate,
-            input.IsOpenGenericTemplate ? "<" + string.Join(", ", implementation.TypeParameters.Select(parameter => parameter.Name)) + ">" : null,
+            input.IsOpenGenericTemplate ? BuildTypeParameterList(implementation.TypeParameters) : null,
             input.IsOpenGenericTemplate ? BuildConstraintClauses(implementation.TypeParameters) : null,
             input.FactoryInvocationExpression));
     }
@@ -218,10 +224,10 @@ internal sealed class ActivationModelBuilder : IActivationModelBuilder
     private static bool IsFromKeyedServicesAttribute(AttributeData attribute) =>
         attribute.AttributeClass!.Name is "FromKeyedServicesAttribute" or "FromKeyedServices";
 
-    private static string? GetConstantExpression(IParameterSymbol parameter, INamedTypeSymbol implementation)
+    private string? GetConstantExpression(IParameterSymbol parameter, INamedTypeSymbol implementation)
     {
         var attribute = parameter.GetAttributes().FirstOrDefault(candidate =>
-            candidate.AttributeClass?.ToDisplayString() == "Microsoft.Extensions.Logging.LoggerCategoryNameAttribute");
+            candidate.AttributeClass?.ToDisplayString() == _names.LoggerCategoryNameAttribute);
         if (attribute is null)
         {
             return null;
@@ -308,6 +314,20 @@ internal sealed class ActivationModelBuilder : IActivationModelBuilder
         displays.AddRange(implementation.AllInterfaces.Select(@interface => @interface.ToDisplayString(TypeFormat)));
         return displays.Distinct(StringComparer.Ordinal).ToArray();
     }
+
+    // The generated type creates the implementation from its own type parameters, so it asks trimming for the same members
+    // of their arguments as the implementation does.
+    private static string BuildTypeParameterList(IReadOnlyList<ITypeParameterSymbol> parameters) =>
+        "<" + string.Join(", ", parameters.Select(parameter => string.Concat(
+            parameter.GetAttributes().Select(BuildTrimmingAnnotation)) + parameter.Name)) + ">";
+
+    private static string BuildTrimmingAnnotation(AttributeData attribute) =>
+        attribute.AttributeClass?.ToDisplayString() == "System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembersAttribute"
+            ? "[global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(" +
+              "(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes)(" +
+              Convert.ToInt32(attribute.ConstructorArguments[0].Value, CultureInfo.InvariantCulture)
+                  .ToString(CultureInfo.InvariantCulture) + "))] "
+            : string.Empty;
 
     private static string[] BuildConstraintClauses(IReadOnlyList<ITypeParameterSymbol> parameters)
     {

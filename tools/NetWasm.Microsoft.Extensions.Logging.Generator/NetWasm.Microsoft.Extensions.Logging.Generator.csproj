@@ -21,6 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <Compile Include="../LibraryFamilies/*.cs" LinkBase="LibraryFamilies" />
     <Compile Include="Common/Roslyn/*.cs" />
     <Compile Include="Common/System/ValueListBuilder.cs" />
     <Compile Include="Common/System/ValueListBuilder.Pop.cs" />

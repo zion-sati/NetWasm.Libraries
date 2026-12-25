@@ -1,0 +1,31 @@
+<Project>
+  <!-- The library's sources, once, for both packages built from them: this directory's, under upstream's names, and its
+       mirror, under NetWasm.Extensions.* (see MirrorLibrary.props). -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceProviderFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IKeyedServiceProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceProviderIsKeyedService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceProviderIsService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceScope.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IServiceScopeFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ISupportRequiredService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ObjectFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/IGeneratedActivator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/KeyedService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceKeyLookupMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/FromKeyedServicesAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ActivatorUtilitiesConstructorAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/Generated/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ActivatorUtilities.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/AsyncServiceScope.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/SR.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceLifetime.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceDescriptor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/Extensions/ServiceCollectionDescriptorExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceCollectionServiceExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceProviderServiceExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Microsoft/Extensions/DependencyInjection/ServiceProviderKeyedServiceExtensions.cs" />
+  </ItemGroup>
+</Project>

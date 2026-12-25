@@ -19,6 +19,7 @@ using GeneratedServiceDescriptor = netwasmTarget::Microsoft.Extensions.Dependenc
 using System;
 using System.Globalization;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -26,6 +27,7 @@ using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.DependencyInjection;
+using NetWasm.Extensions.Generators;
 using NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.Generated.GeneratedActivationRegistrationExtensions;
 using static netwasmTarget::Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions;
@@ -507,6 +509,54 @@ public sealed class GeneratedActivationActorTests
         Assert.NotNull(provider);
     }
 
+    // Without the implementation's annotations the generated type gets a trim warning in every trimmed application, and
+    // the members the implementation reads by reflection can be trimmed away.
+    [Fact]
+    public void PackageGeneratorKeepsTrimmingAnnotationsOfAnOpenGenericImplementation()
+    {
+        const string source = """
+            using System;
+            using System.Diagnostics.CodeAnalysis;
+            using Microsoft.Extensions.DependencyInjection;
+            namespace AnnotatedOpenGenericFixture;
+            [AttributeUsage(AttributeTargets.GenericParameter)]
+            public sealed class MarkerAttribute : Attribute { }
+            public interface IStore<TItem, TKey, TOther> { }
+            internal sealed class Store<
+                [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TItem,
+                [Marker, DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TKey,
+                [Marker] TOther> : IStore<TItem, TKey, TOther> { }
+            public static class Composition
+            {
+                public static void Configure(IServiceCollection services) =>
+                    services.AddSingleton(typeof(IStore<,,>), typeof(Store<,,>));
+            }
+            """;
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            generators: [new NetWasmDependencyInjectionGenerator().AsSourceGenerator()],
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+
+        driver.RunGeneratorsAndUpdateCompilation(
+            CreateCompilationNamed("AnnotatedOpenGenericFixture", source),
+            out var generatedCompilation,
+            out var generatorDiagnostics);
+
+        Assert.Empty(generatorDiagnostics);
+        using var assemblyStream = new MemoryStream();
+        var emit = generatedCompilation.Emit(assemblyStream);
+        Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+        assemblyStream.Position = 0;
+        var generated = Assert.Single(
+            AssemblyLoadContext.Default.LoadFromStream(assemblyStream).GetTypes(),
+            type => type.IsGenericTypeDefinition && !type.IsNested &&
+                type.Name.Contains("GeneratedActivation", StringComparison.Ordinal));
+        var annotations = generated.GetGenericArguments()
+            .Select(parameter => parameter.GetCustomAttribute<DynamicallyAccessedMembersAttribute>()?.MemberTypes);
+        Assert.Equal(
+            [DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, DynamicallyAccessedMemberTypes.All, null],
+            annotations);
+    }
+
     [Fact]
     public void PackageGeneratorSharesAnOpenGenericActivationAcrossRegistrationLifetimes()
     {
@@ -926,7 +976,7 @@ public sealed class GeneratedActivationActorTests
         var serviceType = compilation.GetTypeByMetadataName("Fixture.IClock")!;
         var implementationType = compilation.GetTypeByMetadataName("Fixture.Clock")!;
         var adapter = new RegistrationSyntaxAdapter();
-        var builder = GeneratorComposition.CreateActivationModelBuilder();
+        var builder = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn);
         var models = new[]
         {
             builder.Build(adapter.Read(new RegistrationSyntaxInput(
@@ -991,15 +1041,15 @@ public sealed class GeneratedActivationActorTests
     public void ProductionGenerationPipelineRejectsNullCollaboratorsAndInputs()
     {
         var syntaxReader = new RegistrationSyntaxAdapter();
-        var modelBuilder = GeneratorComposition.CreateActivationModelBuilder();
-        var sourceEmitter = GeneratorComposition.CreateActivationSourceEmitter();
-        var manifestEmitter = GeneratorComposition.CreateActivationManifestEmitter();
+        var modelBuilder = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn);
+        var sourceEmitter = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn);
+        var manifestEmitter = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn);
         Assert.Throws<ArgumentNullException>(() => new GeneratedActivationSourcePipeline(null!, modelBuilder, sourceEmitter, manifestEmitter));
         Assert.Throws<ArgumentNullException>(() => new GeneratedActivationSourcePipeline(syntaxReader, null!, sourceEmitter, manifestEmitter));
         Assert.Throws<ArgumentNullException>(() => new GeneratedActivationSourcePipeline(syntaxReader, modelBuilder, null!, manifestEmitter));
         Assert.Throws<ArgumentNullException>(() => new GeneratedActivationSourcePipeline(syntaxReader, modelBuilder, sourceEmitter, null!));
 
-        var pipeline = GeneratorComposition.CreateActivationSourcePipeline();
+        var pipeline = GeneratorComposition.CreateActivationSourcePipeline(LibraryFamily.DropIn);
         var emptyOutput = pipeline.Generate(Array.Empty<RegistrationSyntaxInput>());
         Assert.Throws<ArgumentNullException>(() => pipeline.Generate(null!));
         Assert.Throws<ArgumentException>(() => pipeline.Generate(new RegistrationSyntaxInput[] { null! }));
@@ -1122,14 +1172,14 @@ public sealed class GeneratedActivationActorTests
         var clockType = inputCompilation.GetTypeByMetadataName("Fixture.Clock")!;
         var consumerType = inputCompilation.GetTypeByMetadataName("Fixture.Consumer")!;
         var adapter = new RegistrationSyntaxAdapter();
-        var clockModel = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(serviceType, clockType, null, "Singleton")));
-        var consumerModel = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(consumerType, consumerType, null, "Scoped")));
+        var clockModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(serviceType, clockType, null, "Singleton")));
+        var consumerModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(consumerType, consumerType, null, "Scoped")));
         var clockFacts = clockModel.Facts;
         var consumerFacts = consumerModel.Facts;
         var literalType = inputCompilation.GetTypeByMetadataName("Fixture.AllLiteralDefaults")!;
-        var literalModel = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(literalType, literalType, null, "Transient")));
+        var literalModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(literalType, literalType, null, "Transient")));
         var literalFacts = literalModel.Facts;
-        _ = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(
+        _ = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(
             inputCompilation.GetTypeByMetadataName("Fixture.FixtureBase")!,
             inputCompilation.GetTypeByMetadataName("Fixture.FixtureDerived")!,
             null,
@@ -1147,11 +1197,11 @@ public sealed class GeneratedActivationActorTests
                 new GeneratedParameterModel("global::System.Double", true, "double.PositiveInfinity"),
             });
         var specialModel = new ActivationModel(specialFacts);
-        var clockSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(clockModel);
-        var consumerSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(consumerModel);
-        var literalSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(literalModel);
-        var specialSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(specialModel);
-        var manifestSource = GeneratorComposition.CreateActivationManifestEmitter().Emit(new[] { clockModel, consumerModel, literalModel });
+        var clockSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(clockModel);
+        var consumerSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(consumerModel);
+        var literalSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(literalModel);
+        var specialSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(specialModel);
+        var manifestSource = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn).Emit(new[] { clockModel, consumerModel, literalModel });
 
         Assert.Contains("new global::Fixture.Clock(", clockSource, StringComparison.Ordinal);
         Assert.Contains("new global::Fixture.Consumer(", consumerSource, StringComparison.Ordinal);
@@ -1260,9 +1310,9 @@ public sealed class GeneratedActivationActorTests
 
         var compilation = CreateCompilation(source);
         var type = compilation.GetTypeByMetadataName("Fixture.KeyedConstants")!;
-        var model = GeneratorComposition.CreateActivationModelBuilder().Build(
+        var model = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             new RegistrationSyntaxAdapter().Read(new RegistrationSyntaxInput(type, type, null, "Transient")));
-        var generated = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(model);
+        var generated = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(model);
 
         Assert.Contains("serviceKey: null", generated, StringComparison.Ordinal);
         Assert.Contains("serviceKey: \"text\"", generated, StringComparison.Ordinal);
@@ -1273,17 +1323,17 @@ public sealed class GeneratedActivationActorTests
         Assert.Contains("ServiceKeyLookupMode.InheritKey", generated, StringComparison.Ordinal);
 
         var aliasType = compilation.GetTypeByMetadataName("Fixture.AliasKeyed")!;
-        var aliasModel = GeneratorComposition.CreateActivationModelBuilder().Build(
+        var aliasModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             new RegistrationSyntaxAdapter().Read(new RegistrationSyntaxInput(aliasType, aliasType, null, "Transient")));
-        Assert.Contains("serviceKey: \"alias\"", new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(aliasModel), StringComparison.Ordinal);
+        Assert.Contains("serviceKey: \"alias\"", GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(aliasModel), StringComparison.Ordinal);
 
         var unsupportedType = compilation.GetTypeByMetadataName("Fixture.UnsupportedKey")!;
-        Assert.Throws<GeneratorDiagnosticException>(() => GeneratorComposition.CreateActivationModelBuilder().Build(
+        Assert.Throws<GeneratorDiagnosticException>(() => GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             new RegistrationSyntaxAdapter().Read(new RegistrationSyntaxInput(unsupportedType, unsupportedType, null, "Transient"))));
 
-        var keyedRegistrationModel = GeneratorComposition.CreateActivationModelBuilder().Build(
+        var keyedRegistrationModel = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(
             new RegistrationSyntaxAdapter().Read(new RegistrationSyntaxInput(type, type, null, "Transient", "\"outer\"")));
-        Assert.Contains("serviceKey: \"outer\"", new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(keyedRegistrationModel), StringComparison.Ordinal);
+        Assert.Contains("serviceKey: \"outer\"", GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(keyedRegistrationModel), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1349,20 +1399,20 @@ public sealed class GeneratedActivationActorTests
         var selectedPolicy = new ConstructorSelector().Select(selectedSyntax);
         Assert.True(selectedPolicy.IsPreferred);
         Assert.Equal(2, selectedPolicy.Ordered.Count);
-        var selected = GeneratorComposition.CreateActivationModelBuilder().Build(selectedSyntax).Facts;
+        var selected = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(selectedSyntax).Facts;
         Assert.Single(selected.Parameters);
         Assert.Equal("marked", selected.Identity);
 
-        var alternative = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.AlternativeMarked")!, null, "Transient"))).Facts;
+        var alternative = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.AlternativeMarked")!, null, "Transient"))).Facts;
         Assert.Empty(alternative.Parameters);
-        _ = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.WithOtherAttribute")!, null, "Transient")));
-        var literals = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.LiteralDefaults")!, null, "Transient"))).Facts;
+        _ = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.WithOtherAttribute")!, null, "Transient")));
+        var literals = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.LiteralDefaults")!, null, "Transient"))).Facts;
         Assert.Equal(8, literals.Parameters.Count);
-        _ = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.LiteralTrue")!, null, "Transient")));
+        _ = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.LiteralTrue")!, null, "Transient")));
 
         var globalType = compilation.GetTypeByMetadataName("GlobalType");
         Assert.NotNull(globalType);
-        _ = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, globalType!, null, "Transient")));
+        _ = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, globalType!, null, "Transient")));
 
         var formatter = new OptionalDefaultExpressionFormatter();
         var unsupported = Assert.Throws<GeneratorDiagnosticException>(() => formatter.Format(compilation.GetSpecialType(SpecialType.System_DateTime), new object()));
@@ -1374,7 +1424,7 @@ public sealed class GeneratedActivationActorTests
         Assert.Equal("double.PositiveInfinity", OptionalDefaultExpressionFormatter.FormatDouble(double.PositiveInfinity));
         Assert.Equal("double.NegativeInfinity", OptionalDefaultExpressionFormatter.FormatDouble(double.NegativeInfinity));
 
-        var ambiguous = GeneratorComposition.CreateActivationModelBuilder().Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.Ambiguous")!, null, "Transient"))).Facts;
+        var ambiguous = GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.Ambiguous")!, null, "Transient"))).Facts;
         Assert.Equal(2, ambiguous.Constructors.Count);
         var multipleMarkedSyntax = adapter.Read(new RegistrationSyntaxInput(service, compilation.GetTypeByMetadataName("Fixture.MultipleMarked")!, null, "Transient"));
         AssertDiagnostic("NWDI003", () => new ConstructorSelector().Select(multipleMarkedSyntax));
@@ -1403,9 +1453,9 @@ public sealed class GeneratedActivationActorTests
                 new GeneratedConstructorModel("multi-third", Array.Empty<GeneratedParameterModel>(), false),
             });
         var multi = new ActivationModel(multiFacts);
-        var source = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(model);
-        var multiSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(multi);
-        var openSource = new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(
+        var source = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(model);
+        var multiSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(multi);
+        var openSource = GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(
             new ActivationModel(new RegistrationFacts(
                 "open",
                 "Fixture",
@@ -1416,7 +1466,7 @@ public sealed class GeneratedActivationActorTests
                 Array.Empty<GeneratedParameterModel>(),
                 isOpenGenericTemplate: true,
                 genericTypeParameterList: "<T>")));
-        var manifest = GeneratorComposition.CreateActivationManifestEmitter().Emit(new[] { model, empty });
+        var manifest = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn).Emit(new[] { model, empty });
         var sequence = new GeneratedSequenceModel(
             "global::System.Collections.Generic.IEnumerable<global::Fixture.Product>",
             "global::Fixture.Product",
@@ -1425,8 +1475,8 @@ public sealed class GeneratedActivationActorTests
         var unkeyedSequenceSource = new GeneratedSequenceSourceEmitter().Emit(new GeneratedSequenceModel(
             "global::System.Collections.Generic.IEnumerable<global::Fixture.Product>",
             "global::Fixture.Product"));
-        var manifestWithSequence = GeneratorComposition.CreateActivationManifestEmitter().Emit(new[] { model }, new[] { sequence });
-        var manifestWithMultipleSequences = GeneratorComposition.CreateActivationManifestEmitter().Emit(
+        var manifestWithSequence = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn).Emit(new[] { model }, new[] { sequence });
+        var manifestWithMultipleSequences = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn).Emit(
             new[] { model },
             new[] { sequence, new GeneratedSequenceModel(
                 "global::System.Collections.Generic.IEnumerable<global::Fixture.Product>",
@@ -1527,18 +1577,21 @@ public sealed class GeneratedActivationActorTests
     [Fact]
     public void ActorBoundariesRejectNullModels()
     {
-        Assert.Throws<ArgumentNullException>(() => GeneratorComposition.CreateActivationModelBuilder().Build(null!));
-        Assert.Throws<ArgumentNullException>(() => new ActivationModelBuilder(null!, new OptionalDefaultExpressionFormatter()));
-        Assert.Throws<ArgumentNullException>(() => new ActivationModelBuilder(new ConstructorSelector(), null!));
-        Assert.Throws<ArgumentNullException>(() => new ActivationSourceEmitter(null!));
-        Assert.Throws<ArgumentNullException>(() => new ActivationSourceEmitter(new GeneratedCallSiteBuilder()).Emit(null!));
-        Assert.Throws<ArgumentNullException>(() => new ActivationManifestEmitter(null!, new GeneratedSequenceSourceEmitter()));
-        Assert.Throws<ArgumentNullException>(() => new ActivationManifestEmitter(new ActivationDescriptorLocator(), null!));
-        var manifestEmitter = GeneratorComposition.CreateActivationManifestEmitter();
+        Assert.Throws<ArgumentNullException>(() => GeneratorComposition.CreateActivationModelBuilder(LibraryFamily.DropIn).Build(null!));
+        Assert.Throws<ArgumentNullException>(() => new ActivationModelBuilder(null!, new ConstructorSelector(), new OptionalDefaultExpressionFormatter()));
+        Assert.Throws<ArgumentNullException>(() => new ActivationModelBuilder(new DependencyInjectionNames(LibraryFamily.DropIn), null!, new OptionalDefaultExpressionFormatter()));
+        Assert.Throws<ArgumentNullException>(() => new ActivationModelBuilder(new DependencyInjectionNames(LibraryFamily.DropIn), new ConstructorSelector(), null!));
+        Assert.Throws<ArgumentNullException>(() => new ActivationSourceEmitter(new DependencyInjectionNames(LibraryFamily.DropIn), null!));
+        Assert.Throws<ArgumentNullException>(() => new ActivationSourceEmitter(null!, new GeneratedCallSiteBuilder()));
+        Assert.Throws<ArgumentNullException>(() => GeneratorComposition.CreateActivationSourceEmitter(LibraryFamily.DropIn).Emit(null!));
+        Assert.Throws<ArgumentNullException>(() => new ActivationManifestEmitter(null!, new ActivationDescriptorLocator(), new GeneratedSequenceSourceEmitter()));
+        Assert.Throws<ArgumentNullException>(() => new ActivationManifestEmitter(new DependencyInjectionNames(LibraryFamily.DropIn), null!, new GeneratedSequenceSourceEmitter()));
+        Assert.Throws<ArgumentNullException>(() => new ActivationManifestEmitter(new DependencyInjectionNames(LibraryFamily.DropIn), new ActivationDescriptorLocator(), null!));
+        var manifestEmitter = GeneratorComposition.CreateActivationManifestEmitter(LibraryFamily.DropIn);
         Assert.Throws<ArgumentNullException>(() => manifestEmitter.Emit(null!));
         Assert.Throws<ArgumentNullException>(() => manifestEmitter.Emit(Array.Empty<ActivationModel>(), null!));
         Assert.Throws<GeneratorDiagnosticException>(() => new ActivationManifestEmitter(
-            new NullDescriptorLocator(), new GeneratedSequenceSourceEmitter()).Emit(new[] { Model("missing", "Transient") }));
+            new DependencyInjectionNames(LibraryFamily.DropIn), new NullDescriptorLocator(), new GeneratedSequenceSourceEmitter()).Emit(new[] { Model("missing", "Transient") }));
         Assert.Throws<ArgumentNullException>(() => new GeneratedSequenceSourceEmitter().Emit(null!));
         Assert.Throws<ArgumentException>(() => new GeneratedSequenceModel(string.Empty, "global::System.Object"));
         Assert.Throws<ArgumentException>(() => new GeneratedSequenceModel("global::System.Object", string.Empty));

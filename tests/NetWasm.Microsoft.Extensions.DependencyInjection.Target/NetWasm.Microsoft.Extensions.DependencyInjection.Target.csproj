@@ -26,6 +26,7 @@
     <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/ServiceCollectionContainerBuilderExtensions.cs" />
     <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/DefaultServiceProviderFactory.cs" />
     <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/ServiceLookup/*.cs" />
+    <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/SingleThread/*.cs" />
     <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/SR.cs" />
     <Compile Include="../../src/NetWasm.Microsoft.Extensions.DependencyInjection/TypeNameHelper.cs" />
     <Compile Include="Properties/AssemblyInfo.cs" />

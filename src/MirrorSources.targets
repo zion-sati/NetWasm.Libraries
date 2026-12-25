@@ -1,0 +1,16 @@
+<Project>
+  <!-- Compiles a copy of each MirrorSource file with the port's names replaced by the mirror's (MirrorNames.props). -->
+  <UsingTask TaskName="MirrorSources" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Source="$(MSBuildThisFileDirectory)MirrorSources.cs" />
+    </Task>
+  </UsingTask>
+  <Target Name="NetWasmMirrorSources" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild">
+    <MirrorSources Sources="@(MirrorSource)"
+                   OutputDirectory="$(IntermediateOutputPath)mirror"
+                   MirroredNamespaces="@(MirroredNamespace)"
+                   MicrosoftNamespaces="@(MicrosoftNamespace)">
+      <Output TaskParameter="Copies" ItemName="Compile" />
+    </MirrorSources>
+  </Target>
+</Project>

@@ -1,0 +1,65 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- The mirror families' tests, on desktop .NET and on NetWasm. The ports' own suites run under the mirrors' names,
+       and the registration shapes run twice on desktop: against Microsoft's packages and against the mirrors. -->
+  <Import Project="../../src/MirrorNames.props" />
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net10.0-netwasm</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <TUnitSourceGenerationMode>ClosedWorldCatalog</TUnitSourceGenerationMode>
+    <NoWarn>$(NoWarn);TUnit0034;TUnit0038</NoWarn>
+    <NetWasmClockGrant>wall</NetWasmClockGrant>
+    <!-- The ports' suites expect the port where this is defined and Microsoft's library elsewhere. -->
+    <DefineConstants>$(DefineConstants);NETWASM</DefineConstants>
+    <DisableImplicitFrameworkReferences Condition="'$(TargetFramework)' == 'net10.0'">false</DisableImplicitFrameworkReferences>
+    <NoStdLib Condition="'$(TargetFramework)' == 'net10.0'">false</NoStdLib>
+    <NoStandardLibraries Condition="'$(TargetFramework)' == 'net10.0'">false</NoStandardLibraries>
+    <NoCompilerStandardLib Condition="'$(TargetFramework)' == 'net10.0'">false</NoCompilerStandardLib>
+    <DisableStandardFrameworkResolution Condition="'$(TargetFramework)' == 'net10.0'">true</DisableStandardFrameworkResolution>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="Xunit" />
+    <MirrorSource Include="../NetWasm.Microsoft.Extensions.DependencyInjection.CompatibilityTests/ContainerCompatibilityTests.cs" />
+    <MirrorSource Include="../NetWasm.Microsoft.Extensions.DependencyInjection.CompatibilityTests/MessageCompatibilityTests.cs" />
+    <MirrorSource Include="../NetWasm.Microsoft.Extensions.DependencyInjection.CompatibilityTests/SingletonOwnershipTests.cs" />
+    <MirrorSource Include="../NetWasm.Microsoft.Extensions.Options.Tests/OptionsTests.cs" />
+    <MirrorSource Include="../NetWasm.Microsoft.Extensions.Logging.Tests/LoggingTests.cs" />
+    <MirrorSource Include="RegistrationShapeTests.cs" />
+    <MirrorSource Include="LoggingShapeTests.cs" />
+    <Compile Include="MirrorNameTests.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Compile Include="RegistrationShapeTests.cs" />
+    <Compile Include="LoggingShapeTests.cs" />
+    <Compile Include="ConcurrencyTests.cs" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NetWasm.TUnit" Version="[$(NetWasmTUnitPackageVersion)]" />
+    <ProjectReference Include="../../src/NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../../src/NetWasm.Extensions.Options/NetWasm.Extensions.Options.csproj" />
+    <ProjectReference Include="../../src/NetWasm.Extensions.Logging/NetWasm.Extensions.Logging.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.RegisteringLibrary/NetWasm.Extensions.RegisteringLibrary.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.StockCompiledLibrary/NetWasm.Extensions.StockCompiledLibrary.csproj" />
+    <ProjectReference Include="../../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="Analyzer"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+    <ProjectReference Include="../../tools/NetWasm.Microsoft.Extensions.Logging.Generator/NetWasm.Microsoft.Extensions.Logging.Generator.csproj"
+                      ReferenceOutputAssembly="false"
+                      OutputItemType="Analyzer"
+                      PrivateAssets="all"
+                      SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="TargetFramework=netstandard2.0;TargetFrameworks=netstandard2.0;DebugType=none;DebugSymbols=false" />
+  </ItemGroup>
+  <Import Project="../../src/MirrorSources.targets" />
+</Project>

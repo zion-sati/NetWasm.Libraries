@@ -8,6 +8,11 @@
   "packages": [
     "NetWasm.Browser",
     "NetWasm.Browser.Testing",
+    "NetWasm.Extensions.DependencyInjection",
+    "NetWasm.Extensions.DependencyInjection.Abstractions",
+    "NetWasm.Extensions.Logging",
+    "NetWasm.Extensions.Logging.Abstractions",
+    "NetWasm.Extensions.Options",
     "NetWasm.Microsoft.Extensions.DependencyInjection",
     "NetWasm.Microsoft.Extensions.DependencyInjection.Abstractions",
     "NetWasm.Microsoft.Extensions.Caching.Memory",

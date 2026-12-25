@@ -10,26 +10,8 @@ namespace Microsoft.Extensions.DependencyInjection.Generated;
 /// Receives immutable activation catalogs emitted by the package-owned source
 /// generator before application code begins executing.
 /// </summary>
-public static class GeneratedActivationRegistry
+public static partial class GeneratedActivationRegistry
 {
-    private static readonly List<GeneratedActivationManifest> Manifests = new();
-
-    /// <summary>Registers one generated assembly catalog.</summary>
-    public static void Register(GeneratedActivationManifest manifest)
-    {
-        ArgumentNullException.ThrowIfNull(manifest);
-        for (var index = 0; index < Manifests.Count; index++)
-        {
-            if (ReferenceEquals(Manifests[index], manifest))
-            {
-                return;
-            }
-        }
-
-        Manifests.Add(manifest);
-        PublishActivatorUtilitiesMetadata();
-    }
-
     internal static IReadOnlyDictionary<(Type ServiceType, Type ImplementationType, object? ServiceKey), GeneratedActivationDescriptor>
         CaptureActivations()
     {
@@ -113,27 +95,25 @@ public static class GeneratedActivationRegistry
         return result;
     }
 
-    private static void PublishActivatorUtilitiesMetadata()
+    // Each catalog is published once, when it is registered: publishing them all again for each assembly would repeat the
+    // work of every earlier one.
+    private static void PublishActivatorUtilitiesMetadata(GeneratedActivationManifest manifest)
     {
-        var activations = new List<GeneratedActivationDefinition>();
-        var sequences = new Dictionary<(Type SequenceType, object? ServiceKey), GeneratedSequenceDefinition>();
-        for (var manifestIndex = 0; manifestIndex < Manifests.Count; manifestIndex++)
+        var activations = new List<GeneratedActivationDefinition>(manifest.Activations.Count);
+        for (var activationIndex = 0; activationIndex < manifest.Activations.Count; activationIndex++)
         {
-            var manifest = Manifests[manifestIndex];
-            for (var activationIndex = 0; activationIndex < manifest.Activations.Count; activationIndex++)
-            {
-                activations.Add(ToDefinition(manifest.Activations[activationIndex]));
-            }
+            activations.Add(ToDefinition(manifest.Activations[activationIndex]));
+        }
 
-            for (var sequenceIndex = 0; sequenceIndex < manifest.Sequences.Count; sequenceIndex++)
-            {
-                var sequence = manifest.Sequences[sequenceIndex];
-                sequences[(sequence.SequenceType, sequence.ServiceKey)] = new GeneratedSequenceDefinition(
-                    sequence.SequenceType,
-                    sequence.ElementType,
-                    sequence.ServiceKey,
-                    sequence.Materialize);
-            }
+        var sequences = new Dictionary<(Type SequenceType, object? ServiceKey), GeneratedSequenceDefinition>();
+        for (var sequenceIndex = 0; sequenceIndex < manifest.Sequences.Count; sequenceIndex++)
+        {
+            var sequence = manifest.Sequences[sequenceIndex];
+            sequences[(sequence.SequenceType, sequence.ServiceKey)] = new GeneratedSequenceDefinition(
+                sequence.SequenceType,
+                sequence.ElementType,
+                sequence.ServiceKey,
+                sequence.Materialize);
         }
 
         GeneratedActivationMetadataSource.Register(activations, new List<GeneratedSequenceDefinition>(sequences.Values));

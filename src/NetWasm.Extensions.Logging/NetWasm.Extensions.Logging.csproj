@@ -1,0 +1,19 @@
+<Project Sdk="NetWasm.Sdk">
+  <Import Project="../MirrorLibrary.props" />
+  <PropertyGroup>
+    <PackageId>NetWasm.Extensions.Logging</PackageId>
+    <Version>$(NetWasmExtensionsLoggingPackageVersion)</Version>
+    <PackageVersion>$(NetWasmExtensionsLoggingPackageVersion)</PackageVersion>
+    <Description>Logging for NetWasm and .NET: the NetWasm port of Microsoft.Extensions.Logging under its own names.</Description>
+    <PackageTags>netwasm;extensions;logging;console</PackageTags>
+    <MirrorUsesActivationGenerator>true</MirrorUsesActivationGenerator>
+  </PropertyGroup>
+  <Import Project="../NetWasm.Microsoft.Extensions.Logging/Library.Sources.props" />
+  <ItemGroup>
+    <ProjectReference Include="../NetWasm.Extensions.Logging.Abstractions/NetWasm.Extensions.Logging.Abstractions.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.Options/NetWasm.Extensions.Options.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection.Abstractions/NetWasm.Extensions.DependencyInjection.Abstractions.csproj" />
+    <ProjectReference Include="../NetWasm.Extensions.DependencyInjection/NetWasm.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+  <Import Project="../MirrorLibrary.targets" />
+</Project>

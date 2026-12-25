@@ -1,0 +1,35 @@
+<Project>
+  <!-- A mirror library: a ported library's sources under the names NetWasm.Extensions.*, for NetWasm and for desktop .NET.
+       The port's package (NetWasm.Microsoft.Extensions.*) is a drop-in replacement: it carries Microsoft's assembly names
+       and wins over Microsoft's packages, so it targets NetWasm only. A mirror takes no one's names, so a program can use
+       it anywhere, beside Microsoft's packages too. There is one source: the port's directory; the mirror compiles copies
+       that MirrorLibrary.targets writes at build time.
+
+       A mirror project is named NetWasm.Extensions.<Library>, imports this file, then the port's Library.Sources.props,
+       and MirrorLibrary.targets last. It references the mirror of each library the port depends on. -->
+  <Import Project="MirrorNames.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-netwasm;net10.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <NetWasmAuthoredLibrary>true</NetWasmAuthoredLibrary>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);NET</DefineConstants>
+    <IsPackable>true</IsPackable>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>$(NetWasmPortedLibrariesRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl>$(NetWasmPortedLibrariesRepositoryUrl)</RepositoryUrl>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

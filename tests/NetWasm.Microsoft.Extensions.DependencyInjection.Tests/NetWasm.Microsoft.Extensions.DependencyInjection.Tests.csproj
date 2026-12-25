@@ -24,7 +24,10 @@
     <Compile Include="CapabilityContractTests.cs" />
     <Compile Include="DI01DTests.cs" />
     <Compile Include="OpenGenericActivationClosureTests.cs" />
+    <Compile Include="LibraryFamilyTests.cs" />
+    <Compile Include="GeneratedActivationRegistrationTests.cs" />
     <ProjectReference Include="../NetWasm.Microsoft.Extensions.DependencyInjection.Target/NetWasm.Microsoft.Extensions.DependencyInjection.Target.csproj" Aliases="netwasmTarget" />
     <ProjectReference Include="../../tools/NetWasm.Microsoft.Extensions.DependencyInjection.Generator/NetWasm.Microsoft.Extensions.DependencyInjection.Generator.csproj" />
+    <ProjectReference Include="../../tools/NetWasm.Microsoft.Extensions.Logging.Generator/NetWasm.Microsoft.Extensions.Logging.Generator.csproj" />
   </ItemGroup>
 </Project>

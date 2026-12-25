@@ -9,12 +9,8 @@ namespace Microsoft.Extensions.DependencyInjection.ServiceLookup;
 // Upstream's CallSiteValidator over this port's call sites: each call site tree's first scoped service, found once and
 // cached by the call site's cache key; a singleton that consumes a scoped service fails when its tree is validated, and a
 // service whose tree holds a scoped service fails when the root provider resolves it.
-internal sealed class CallSiteValidator
+internal sealed partial class CallSiteValidator
 {
-    // Keys are services being resolved via GetService, values - first scoped service in their call site tree.
-    // NetWasm: a Dictionary, as NetWasm runs one thread; upstream's is concurrent.
-    private readonly Dictionary<ServiceCacheKey, Type?> _scopedServices = new();
-
     internal void ValidateCallSite(ServiceCallSite callSite) => VisitCallSite(callSite, default);
 
     internal void ValidateResolution(ServiceCallSite callSite, ServiceProviderEngineScope scope)

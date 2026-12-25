@@ -56,6 +56,13 @@ packages compiled against Microsoft's assemblies, such as container extensions
 built on `Microsoft.Extensions.DependencyInjection.Abstractions`, therefore use
 the ports, even when they bring Microsoft's package into the application.
 
+The `NetWasm.Extensions.*` packages are the same libraries under their own names,
+for NetWasm and for .NET (`net10.0`): `NetWasm.Extensions.DependencyInjection`
+and its abstractions, `NetWasm.Extensions.Options`, `NetWasm.Extensions.Logging`
+and its abstractions. They are built from the same source, replace none of
+Microsoft's assemblies and create services with source-generated code. A project
+uses one family or the other.
+
 ## Packages
 
 [![NuGet: NetWasm.Microsoft.Extensions.DependencyInjection](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.DependencyInjection-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.DependencyInjection)
@@ -70,6 +77,11 @@ the ports, even when they bring Microsoft's package into the application.
 [![NuGet: NetWasm.Microsoft.Extensions.Diagnostics.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Diagnostics.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Diagnostics.Abstractions)
 [![NuGet: NetWasm.Microsoft.Extensions.Logging.Configuration](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Configuration-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Configuration)
 [![NuGet: NetWasm.Microsoft.Extensions.Logging.Debug](https://img.shields.io/badge/NuGet-NetWasm.Microsoft.Extensions.Logging.Debug-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Microsoft.Extensions.Logging.Debug)
+[![NuGet: NetWasm.Extensions.DependencyInjection](https://img.shields.io/badge/NuGet-NetWasm.Extensions.DependencyInjection-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Extensions.DependencyInjection)
+[![NuGet: NetWasm.Extensions.DependencyInjection.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Extensions.DependencyInjection.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Extensions.DependencyInjection.Abstractions)
+[![NuGet: NetWasm.Extensions.Options](https://img.shields.io/badge/NuGet-NetWasm.Extensions.Options-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Extensions.Options)
+[![NuGet: NetWasm.Extensions.Logging](https://img.shields.io/badge/NuGet-NetWasm.Extensions.Logging-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Extensions.Logging)
+[![NuGet: NetWasm.Extensions.Logging.Abstractions](https://img.shields.io/badge/NuGet-NetWasm.Extensions.Logging.Abstractions-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Extensions.Logging.Abstractions)
 [![NuGet: NetWasm.Browser](https://img.shields.io/badge/NuGet-NetWasm.Browser-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Browser)
 [![NuGet: NetWasm.Browser.Testing](https://img.shields.io/badge/NuGet-NetWasm.Browser.Testing-004880?logo=nuget)](https://www.nuget.org/packages/NetWasm.Browser.Testing)
 
