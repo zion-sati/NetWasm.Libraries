@@ -278,6 +278,19 @@ internal sealed record GenericMethodFact(
         (Implementation is null ? string.Empty : TypePatterns.Display(Implementation)) + "|" + Lifetime + "|" +
         ServiceKeyExpression + "|" + Unsupported;
 
+    /// <summary>The method's name as a call writes it, from its declaration id: <c>M:Space.Type.Name``1(...)</c>.</summary>
+    internal string MethodName
+    {
+        get
+        {
+            var signature = Method.IndexOf('(');
+            var qualified = signature < 0 ? Method : Method.Substring(0, signature);
+            var name = qualified.Substring(qualified.LastIndexOf('.') + 1);
+            var arity = name.IndexOf('`');
+            return arity < 0 ? name : name.Substring(0, arity);
+        }
+    }
+
     /// <summary>The fact for a registration or request inside <paramref name="method"/>, or its unsupported form.</summary>
     internal static GenericMethodFact For(
         IMethodSymbol method,

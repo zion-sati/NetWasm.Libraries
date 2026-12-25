@@ -13,6 +13,7 @@
     <Version>$(NetWasmMicrosoftExtensionsConfigurationBinderPackageVersion)</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../InvocationNames/*.cs" LinkBase="InvocationNames" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
   </ItemGroup>
 </Project>

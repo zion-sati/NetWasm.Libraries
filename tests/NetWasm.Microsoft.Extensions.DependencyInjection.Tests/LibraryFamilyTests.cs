@@ -136,7 +136,15 @@ public sealed class LibraryFamilyTests
         var names = new DependencyInjectionNames(LibraryFamily.Mirror);
         Assert.Throws<ArgumentNullException>(() => new DependencyInjectionNames(null!));
         Assert.Throws<ArgumentNullException>(() => new OpenGenericServiceKeyPolicy(null!));
-        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(null!));
+        var invocationNames = new InvocationNameReader();
+        var callNames = new DependencyInjectionCallNamePolicy();
+        var enclosing = new EnclosingMethodReader();
+        var callSites = new GenericCallSiteReader(invocationNames, enclosing);
+        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(null!, invocationNames, callNames, enclosing, callSites));
+        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(names, null!, callNames, enclosing, callSites));
+        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(names, invocationNames, null!, enclosing, callSites));
+        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(names, invocationNames, callNames, null!, callSites));
+        Assert.Throws<ArgumentNullException>(() => new RegistrationInvocationReader(names, invocationNames, callNames, enclosing, null!));
         Assert.Throws<ArgumentNullException>(() => new GeneratedCatalogRegistrationEmitter(null!));
         Assert.Throws<ArgumentNullException>(() => new OpenGenericActivationClosurePlanner(null!, new OpenGenericServiceKeyPolicy(names)));
         Assert.Throws<ArgumentNullException>(() => new OpenGenericActivationClosurePlanner(names, null!));

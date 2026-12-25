@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using NetWasm.Extensions.Generators;
 
 namespace NetWasm.Microsoft.Extensions.DependencyInjection.Generator;
 
@@ -36,10 +37,23 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
     private readonly DependencyInjectionNames _names;
+    private readonly IInvocationNameReader _nameReader;
+    private readonly IDependencyInjectionCallNamePolicy _callNamePolicy;
+    private readonly IEnclosingMethodReader _enclosingMethodReader;
+    private readonly IGenericCallSiteReader _callSiteReader;
 
-    internal RegistrationInvocationReader(DependencyInjectionNames names)
+    internal RegistrationInvocationReader(
+        DependencyInjectionNames names,
+        IInvocationNameReader nameReader,
+        IDependencyInjectionCallNamePolicy callNamePolicy,
+        IEnclosingMethodReader enclosingMethodReader,
+        IGenericCallSiteReader callSiteReader)
     {
         _names = names ?? throw new ArgumentNullException(nameof(names));
+        _nameReader = nameReader ?? throw new ArgumentNullException(nameof(nameReader));
+        _callNamePolicy = callNamePolicy ?? throw new ArgumentNullException(nameof(callNamePolicy));
+        _enclosingMethodReader = enclosingMethodReader ?? throw new ArgumentNullException(nameof(enclosingMethodReader));
+        _callSiteReader = callSiteReader ?? throw new ArgumentNullException(nameof(callSiteReader));
     }
 
     public GeneratedApplicationInputs Read(
@@ -54,16 +68,24 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         var openGenericRegistrations = new Dictionary<string, OpenGenericRegistrationInput>(StringComparer.Ordinal);
         var closedGenericRequests = new Dictionary<string, ClosedGenericRequestInput>(StringComparer.Ordinal);
         var genericMethodFacts = new List<GenericMethodFact>();
-        var callSites = new List<GenericMethodCallSite>();
+        var models = new Dictionary<SyntaxTree, SemanticModel>();
         foreach (var invocationSyntax in invocations)
         {
-            var semanticModel = compilation.GetSemanticModel(invocationSyntax.SyntaxTree);
-            if (semanticModel.GetOperation(invocationSyntax) is not IInvocationOperation invocation)
+            if (_nameReader.Read(invocationSyntax) is not { } name || !_callNamePolicy.Matches(name))
             {
                 continue;
             }
 
-            ReadCallSite(invocation, callSites);
+            if (!models.TryGetValue(invocationSyntax.SyntaxTree, out var model))
+            {
+                models[invocationSyntax.SyntaxTree] = model = compilation.GetSemanticModel(invocationSyntax.SyntaxTree);
+            }
+
+            if (model.GetOperation(invocationSyntax) is not IInvocationOperation invocation)
+            {
+                continue;
+            }
+
             ReadServiceRequest(invocation, sequences, closedGenericRequests, genericMethodFacts);
             if (TryReadActivationRequest(invocation, out var activation))
             {
@@ -103,6 +125,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
 
         // The registrations and requests generic methods make for their type arguments, closed where this compilation
         // calls them with closed ones, and published for the methods that pass their own type parameters on.
+        var callSites = _callSiteReader.Read(compilation, invocations, [.. genericMethodFacts, .. referencedGenericMethodFacts]);
         var resolution = new GenericMethodFactResolver().Resolve(genericMethodFacts, referencedGenericMethodFacts, callSites);
         foreach (var (service, implementation, lifetime, serviceKeyExpression) in resolution.Registrations)
         {
@@ -123,39 +146,6 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
             openGenericRegistrations.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Value).ToArray(),
             closedGenericRequests.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Value).ToArray(),
             resolution.Published);
-    }
-
-    // A call of a generic method, or of a member of a generic type, with the type arguments it passes: a generic
-    // method's facts close or move to the caller through it.
-    private static void ReadCallSite(IInvocationOperation invocation, List<GenericMethodCallSite> callSites)
-    {
-        var called = invocation.TargetMethod.ReducedFrom is null
-            ? invocation.TargetMethod
-            : invocation.TargetMethod.GetConstructedReducedFrom() ?? invocation.TargetMethod;
-        if (!called.IsGenericMethod && !called.ContainingType.IsGenericType)
-        {
-            return;
-        }
-
-        callSites.Add(new GenericMethodCallSite(
-            GenericMethodFact.DeclarationId(called),
-            called.OriginalDefinition.ToDisplayString(),
-            called.TypeArguments,
-            called.ContainingType.TypeArguments,
-            EnclosingMethod(invocation),
-            invocation.Syntax.GetLocation()));
-    }
-
-    // The method whose body holds the operation, through any lambdas and local functions around it.
-    private static IMethodSymbol? EnclosingMethod(IOperation operation)
-    {
-        var symbol = operation.SemanticModel?.GetEnclosingSymbol(operation.Syntax.SpanStart);
-        while (symbol is IMethodSymbol { MethodKind: MethodKind.AnonymousFunction or MethodKind.LocalFunction })
-        {
-            symbol = symbol.ContainingSymbol;
-        }
-
-        return symbol as IMethodSymbol;
     }
 
     // Generated code lives outside the registering type and reaches the assembly's public and internal types only.
@@ -246,7 +236,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         // fact about that method, closed where a call passes closed type arguments.
         if (GenericTypeShape.ContainsTypeParameter(serviceType) || GenericTypeShape.ContainsTypeParameter(implementationType))
         {
-            var enclosing = EnclosingMethod(invocation) ?? throw new GeneratorDiagnosticException(
+            var enclosing = _enclosingMethodReader.Read(invocation) ?? throw new GeneratorDiagnosticException(
                 "NWDI010",
                 $"DI registration of type parameters at '{invocation.Syntax.GetLocation().GetLineSpan()}' is outside a method.");
             genericMethodFact = GenericMethodFact.For(
@@ -581,7 +571,7 @@ internal sealed class RegistrationInvocationReader : IRegistrationInvocationRead
         // (IOptionsMonitor<TOptions>) then has its activation generated there.
         if (GenericTypeShape.ContainsTypeParameter(requestedType))
         {
-            if (EnclosingMethod(invocation) is { } enclosing)
+            if (_enclosingMethodReader.Read(invocation) is { } enclosing)
             {
                 genericMethodFacts.Add(GenericMethodFact.For(
                     enclosing,
