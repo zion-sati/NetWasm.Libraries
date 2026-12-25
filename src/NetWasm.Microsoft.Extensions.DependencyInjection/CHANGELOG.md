@@ -1,6 +1,6 @@
 # NetWasm.Microsoft.Extensions.DependencyInjection changelog
 
-## Unreleased
+## 0.18.1
 
 - The source generator takes seconds instead of minutes in a large project: 3 seconds instead of 352 in one it writes
   132 files for. It asked the compiler what every call in the project means, and now asks only about calls whose name
