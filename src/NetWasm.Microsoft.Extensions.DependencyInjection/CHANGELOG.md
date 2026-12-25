@@ -1,5 +1,11 @@
 # NetWasm.Microsoft.Extensions.DependencyInjection changelog
 
+## Unreleased
+
+- The source generator takes seconds instead of minutes in a large project: 3 seconds instead of 352 in one it writes
+  132 files for. It asked the compiler what every call in the project means, and now asks only about calls whose name
+  can register, request or activate a service, and about calls of generic methods that do so for their type arguments.
+
 ## 0.18.0
 
 - A singleton first resolved inside a scope is created in the root scope, as in Microsoft's container. It used to be

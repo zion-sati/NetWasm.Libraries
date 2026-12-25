@@ -7,6 +7,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using NetWasm.Extensions.Generators;
 
 namespace NetWasm.Microsoft.Extensions.Configuration.Binder.Generator;
 
@@ -19,9 +20,13 @@ public sealed partial class NetWasmConfigurationBinderGenerator : IIncrementalGe
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        // Binding every call in a program to find the few that bind configuration would cost more than the rest of the
+        // generator, so the name a call writes is read first.
+        var nameReader = new InvocationNameReader();
         IncrementalValuesProvider<Request?> requests = context.SyntaxProvider
             .CreateSyntaxProvider(
-                static (node, _) => node is InvocationExpressionSyntax,
+                (node, _) => node is InvocationExpressionSyntax invocation && nameReader.Read(invocation) is
+                    "Get" or "Bind" or "GetValue" or "Configure" or "BindConfiguration",
                 static (syntaxContext, _) => ReadRequest(syntaxContext))
             .Where(static request => request is not null);
 

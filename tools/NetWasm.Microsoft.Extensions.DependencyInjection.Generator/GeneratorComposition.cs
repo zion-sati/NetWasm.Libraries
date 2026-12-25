@@ -35,8 +35,17 @@ internal static class GeneratorComposition
 
     internal static ILibraryFamilyReader CreateLibraryFamilyReader() => new LibraryFamilyReader();
 
-    internal static IRegistrationInvocationReader CreateRegistrationInvocationReader(LibraryFamily family) =>
-        new RegistrationInvocationReader(new DependencyInjectionNames(family));
+    internal static IRegistrationInvocationReader CreateRegistrationInvocationReader(LibraryFamily family)
+    {
+        var nameReader = new InvocationNameReader();
+        var enclosingMethodReader = new EnclosingMethodReader();
+        return new RegistrationInvocationReader(
+            new DependencyInjectionNames(family),
+            nameReader,
+            new DependencyInjectionCallNamePolicy(),
+            enclosingMethodReader,
+            new GenericCallSiteReader(nameReader, enclosingMethodReader));
+    }
 
     internal static IGeneratedCatalogRegistrationEmitter CreateCatalogRegistrationEmitter(LibraryFamily family) =>
         new GeneratedCatalogRegistrationEmitter(new DependencyInjectionNames(family));
